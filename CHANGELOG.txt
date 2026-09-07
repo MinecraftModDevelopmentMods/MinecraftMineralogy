@@ -1,3 +1,7 @@
+Mineralogy 6.0.2.110021 for Minecraft 1.10.2 Forge
+
+- Register the sulfur storage block under canonical blockSulfur and British blockSulphur Ore Dictionary names.
+- Document Mineralogy's authoritative sulfur and ocean crude-oil roles in the shared MMD compatibility contract.
 Mineralogy 6.0.1.110021 for Minecraft 1.10.2 Forge
 
 - Requires MMD OreSpawn 4.0.6 and makes OreSpawn the exclusive terrain, strata, ore, and fluid-deposit engine.

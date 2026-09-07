@@ -30,7 +30,7 @@ See the [player guide](docs/PLAYER_GUIDE.md),
 [developer guide](docs/DEVELOPER_GUIDE.md), and
 [provider reference](docs/PROVIDER.md). The
 [versioning guide](docs/VERSIONS.md) explains why this build is
-`6.0.1.110021`. On first start, Mineralogy exports the
+`6.0.2.110021`. On first start, Mineralogy exports the
 complete guide and its exact packaged provider to `config/mineralogy-guide/`
 without overwriting existing files.
 
@@ -40,7 +40,7 @@ OreSpawn owns terrain profiles and worldgen configuration, including geology mod
 
 ## Crude oil
 
-Mineralogy's fluid is registered as `mineralogy_crude_oil`, with block ID `mineralogy:crude_oil` and bucket ID `mineralogy:crude_oil_bucket`. It is intentionally distinct from Power Advantage's historical global `crude_oil` fluid.
+Mineralogy's fluid is registered as `mineralogy_crude_oil`, with block ID `mineralogy:crude_oil` and bucket ID `mineralogy:crude_oil_bucket`. It is intentionally distinct from Power Advantage's historical global crude_oil fluid. Advantage machinery interoperates with both identities according to the [MMD material and fluid compatibility specification](https://github.com/MinecraftModDevelopmentMods/PowerAdvantage/blob/master-1.10.2/docs/1.10/mmd-material-fluid-compatibility.md).
 
 ## Texture packs
 

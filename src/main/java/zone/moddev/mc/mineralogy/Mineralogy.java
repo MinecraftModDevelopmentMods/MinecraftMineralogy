@@ -49,7 +49,7 @@ public class Mineralogy {
 
     public static final String MODID = "mineralogy";
     public static final String NAME ="Mineralogy";
-    public static final String VERSION = "6.0.1.110021";
+    public static final String VERSION = "6.0.2.110021";
 
     /**
      * Compatibility-facing construction tab. It is initialized from config in
@@ -127,7 +127,8 @@ public class Mineralogy {
     //private static final String blockPhosphorous = "blockPhosphorous";
     private static final String dustPhosphorous = "dustPhosphorous";
     private static final String orePhosphorous = "orePhosphorous";
-    //private static final String blockSulfur = "blockSulfur";
+    private static final String blockSulfur = "blockSulfur";
+    private static final String blockSulphur = "blockSulphur";
     private static final String dustSulfur = "dustSulfur";
     private static final String oreSulfur = "oreSulfur";
     private static final String sulfur = "sulfur";
@@ -251,6 +252,7 @@ public class Mineralogy {
         sulphurPowder = addDust("sulfur_dust", "Sulfur", contentPolicy.mineralDustsEnabled());
 
         OreDictionary.registerOre(sulfur, sulphurPowder);
+        OreDictionary.registerOre(dustSulfur, sulphurPowder);
         OreDictionary.registerOre(dustSulphur, sulphurPowder);
         OreDictionary.registerOre(sulphur, sulphurPowder);
 
@@ -311,7 +313,9 @@ public class Mineralogy {
         addOre("nitrate_ore", oreNitrate, nitratePowder, 1, 4, 0);
 
         // TODO: Finish This
-        addBlock("sulfur_block", "Sulfur", 0, contentPolicy.mineralDustsEnabled());
+        Block sulfurStorage = addBlock("sulfur_block", "Sulfur", 0, contentPolicy.mineralDustsEnabled());
+        OreDictionary.registerOre(blockSulfur, sulfurStorage);
+        OreDictionary.registerOre(blockSulphur, sulfurStorage);
         addBlock("phosphorous_block", "Phosphorous", 0, contentPolicy.mineralDustsEnabled());
         addBlock("nitrate_block", "Nitrate", 0, contentPolicy.mineralDustsEnabled());
 

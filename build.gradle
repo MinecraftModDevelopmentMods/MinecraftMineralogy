@@ -288,7 +288,7 @@ tasks.register('verifyReleaseConfiguration') {
     description = 'Validates versions and all four OreSpawn dependency declarations before release.'
 
     doLast {
-        if (project.mod_version != '6.0.1.110021') {
+        if (project.mod_version != '6.0.2.110021') {
             throw new GradleException("Unexpected Mineralogy release version: ${project.mod_version}")
         }
         if (project.mc_version != '1.10.2' || project.forge_version != '12.18.3.2511') {

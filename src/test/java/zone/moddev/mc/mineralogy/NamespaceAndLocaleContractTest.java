@@ -23,7 +23,7 @@ public class NamespaceAndLocaleContractTest {
     public void namespaceVersionAndOilIdentitiesAreStable() {
         assertEquals("zone.moddev.mc.mineralogy", Mineralogy.class.getPackage().getName());
         assertEquals("mineralogy", Mineralogy.MODID);
-        assertEquals("6.0.1.110021", Mineralogy.VERSION);
+        assertEquals("6.0.2.110021", Mineralogy.VERSION);
         assertEquals("mineralogy_crude_oil", MineralogyFluids.FLUID_NAME);
         assertEquals("crude_oil", MineralogyFluids.BLOCK_NAME);
         assertEquals("crude_oil_bucket", MineralogyFluids.BUCKET_NAME);
@@ -77,6 +77,19 @@ public class NamespaceAndLocaleContractTest {
         assertTrue(expected.contains("itemGroup.mineralogy.slab"));
         assertTrue(expected.contains("itemGroup.mineralogy.wall"));
         assertTrue(expected.contains("itemGroup.mineralogy.item"));
+    }
+
+    @Test
+    public void sulfurFormsExposeCanonicalAndBritishOreDictionaryAliases() throws Exception {
+        String source = new String(Files.readAllBytes(
+                new File("src/main/java/zone/moddev/mc/mineralogy/Mineralogy.java").toPath()),
+                StandardCharsets.UTF_8);
+        assertTrue(source.contains("OreDictionary.registerOre(dustSulfur, sulphurPowder)"));
+        assertTrue(source.contains("OreDictionary.registerOre(dustSulphur, sulphurPowder)"));
+        assertTrue(source.contains("addOre(\"sulfur_ore\", oreSulfur"));
+        assertTrue(source.contains("OreDictionary.registerOre(oreSulphur, s)"));
+        assertTrue(source.contains("OreDictionary.registerOre(blockSulfur, sulfurStorage)"));
+        assertTrue(source.contains("OreDictionary.registerOre(blockSulphur, sulfurStorage)"));
     }
 
     @Test

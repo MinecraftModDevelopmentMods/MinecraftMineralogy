@@ -1,0 +1,6 @@
+{
+  "parent": "block/wall_inventory",
+  "textures": {
+    "wall": "mineralogy:blocks/skarn_brick_top"
+  }
+}

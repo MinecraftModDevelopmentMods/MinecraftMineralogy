@@ -2,7 +2,8 @@
 
 ## Installing
 
-Mineralogy 6 needs Minecraft 1.10.2, Forge 12.18.3.2511, and OreSpawn 4.0.6.
+Mineralogy 6.1 needs Minecraft 1.10.2, Forge 12.18.3.2511,
+and published OreSpawn `4.1.7.110021` or newer below 5.0.0.
 Install matching Mineralogy and OreSpawn jars on both clients and servers. Do
 not open a world containing Mineralogy blocks without Mineralogy installed.
 

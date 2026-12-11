@@ -6,6 +6,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import zone.moddev.mc.mineralogy.blocks.*;
+import zone.moddev.mc.mineralogy.client.MineralogyClientConfig;
 import zone.moddev.mc.mineralogy.documentation.DocumentationExporter;
 import zone.moddev.mc.mineralogy.itemblock.BypassItemBlock;
 import zone.moddev.mc.mineralogy.items.*;
@@ -43,13 +44,14 @@ import java.util.*;
         name=Mineralogy.NAME,
         version = Mineralogy.VERSION,
         acceptedMinecraftVersions = "[1.10.2]",
-        dependencies = "required-after:orespawn@[4.0.6,5.0.0)",
-        certificateFingerprint = "")
+        dependencies = "required-after:orespawn@[4.1.7.110021,5.0.0)",
+        certificateFingerprint = "",
+        guiFactory = "zone.moddev.mc.mineralogy.client.MineralogyGuiFactory")
 public class Mineralogy {
 
     public static final String MODID = "mineralogy";
     public static final String NAME ="Mineralogy";
-    public static final String VERSION = "6.0.2.110021";
+    public static final String VERSION = "6.1.0.110021";
 
     /**
      * Compatibility-facing construction tab. It is initialized from config in
@@ -88,6 +90,7 @@ public class Mineralogy {
     public static boolean GENERATE_RELIEFS = true;
 
     private static ContentPolicy contentPolicy = ContentPolicy.defaults();
+    private static Configuration configuration;
     private static OreDictionaryPolicy oreDictionaryPolicy = OreDictionaryPolicy.defaults();
     private static CreativeTabPolicy creativeTabPolicy = CreativeTabPolicy.defaults();
 
@@ -145,6 +148,11 @@ public class Mineralogy {
 
     public static final Logger logger = LogManager.getFormatterLogger(Mineralogy.MODID);
 
+    /** The same configuration read at startup; changes apply on the next launch. */
+    public static Configuration getConfiguration() {
+        return configuration;
+    }
+
     @EventHandler
     public void onFingerprintViolation(FMLFingerprintViolationEvent event) {
         logger.warn("Invalid fingerprint detected!");
@@ -157,6 +165,7 @@ public class Mineralogy {
         final boolean configWasPresent = configFile.isFile();
         Configuration config = new Configuration(configFile);
         config.load();
+        configuration = config;
         if (configWasPresent) {
             LegacyOreConfigMigrator.migrate(configFile, logger);
         }
@@ -332,10 +341,28 @@ public class Mineralogy {
         if (contentPolicy.drywallsEnabled()) {
             GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(drywall[7], 3), "pgp", "pgp", "pgp", 'p', Items.PAPER, 'g', dustGypsum));
         }
+
+        // Append these raw formation rocks after the existing block registrations.
+        // They have no ordinary layer. Keep
+        // natural-stone replacement behavior for vanilla decoration spilling
+        // across the border from a later-populated neighbouring chunk.
+        Block veinQuartz = registerBlock(new Rock(true, 3.0F, 15.0F, 1, SoundType.STONE), "vein_quartz");
+        Block kimberlite = registerBlock(new Rock(true, 3.0F, 15.0F, 1, SoundType.STONE), "kimberlite");
+        // Append derivatives after both established raw registrations: never renumber them.
+        addStoneType("vein_quartz", 3, 15, 1, true, veinQuartz, true);
+        addStoneType("kimberlite", 3, 15, 1, true, kimberlite, true);
+        for (String name : new String[]{"carbonatite", "syenite", "nepheline_syenite", "skarn", "greisen",
+                "serpentinite", "lamproite", "saprolitic_rock", "ferricrete"}) {
+            addStoneType(name, name.equals("saprolitic_rock") ? 1.5 : 3, 15, 1, true, null, true);
+        }
+        registerBlock(new LateriticClay(), "lateritic_clay");
     }
 
     @EventHandler
     public void init(FMLInitializationEvent event) {
+        if (event.getSide().isClient()) {
+            MineralogyClientConfig.register();
+        }
 
         // recipes
         if (contentPolicy.drywallsEnabled()) {
@@ -492,6 +519,11 @@ public class Mineralogy {
      * @param toolHardnessLevel 0 for wood tools, 1 for stone, 2 for iron, 3 for diamond
      */
     private static Block addStoneType(String name, double hardness, double blastResistance, int toolHardnessLevel, Boolean canBePolished, Block rockOverride) { //, ItemStack drops
+        return addStoneType(name, hardness, blastResistance, toolHardnessLevel, canBePolished, rockOverride, false);
+    }
+
+    private static Block addStoneType(String name, double hardness, double blastResistance, int toolHardnessLevel,
+            Boolean canBePolished, Block rockOverride, boolean buildingOnly) {
         final Block rock;
         Block rockStairs = null;
         Block rockSlab = null;
@@ -520,6 +552,8 @@ public class Mineralogy {
         else
             rock = registerBlock(new Rock(true, (float)hardness, (float)blastResistance, toolHardnessLevel, SoundType.STONE), name);
 
+        if (buildingOnly && rock instanceof Rock) ((Rock)rock).protectFormationFromNativePatches();
+
         String oreDictName = WordUtils.capitalize(name);
 
         OreDictionary.registerOre("stone", rock);
@@ -545,7 +579,7 @@ public class Mineralogy {
                             SoundType.STONE, rockSlab, rock),
                     name + "_double_slab",  64, false, true);
 
-            if (GENERATE_ROCKFURNACES) {
+            if (GENERATE_ROCKFURNACES && !buildingOnly) {
                 rockFurnace = registerBlock(new RockFurnace((float)hardness, (float)blastResistance, toolHardnessLevel, SoundType.STONE, false, burnModifier), name + "_furnace");
                 registerBlock(new RockFurnace((float)hardness, (float)blastResistance, toolHardnessLevel, SoundType.STONE, true, burnModifier).setLightLevel(0.875F), "lit_" + name + "_furnace", 64, false, false);
                 GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(rockFurnace, 1), "xxx", "xyx", "xxx", 'x', rockSlab, 'y', Blocks.FURNACE));
@@ -577,7 +611,7 @@ public class Mineralogy {
                                 SoundType.STONE, brickSlab, brick),
                         name + "_brick_double_slab",  64, false, true);
 
-                if (GENERATE_BRICKFURNACES) {
+                if (GENERATE_BRICKFURNACES && !buildingOnly) {
                     brickFurnace = registerBlock(new RockFurnace((float)hardness, (float)blastResistance, toolHardnessLevel, SoundType.STONE, false, burnModifier), name + "_brick_furnace");
                     registerBlock(new RockFurnace((float)hardness, (float)blastResistance, toolHardnessLevel, SoundType.STONE, true, burnModifier).setLightLevel(0.875F), "lit_" + name + "_brick_furnace", 64, false, false);
                     GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(brickFurnace, 1), "xxx", "xyx", "xxx", 'x', brickSlab, 'y', Blocks.FURNACE));
@@ -595,7 +629,7 @@ public class Mineralogy {
             smooth = registerBlock(new Rock(false, (float)hardness,(float)blastResistance, toolHardnessLevel, SoundType.STONE), name + "_smooth");
             GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(smooth, 1), rock, "sand"));
 
-            if(GENERATE_RELIEFS) {
+            if(GENERATE_RELIEFS && !buildingOnly) {
                 generateReliefs(name, hardness, blastResistance, toolHardnessLevel, smooth);
             }
 //			if (hardness >= 4) {
@@ -618,7 +652,7 @@ public class Mineralogy {
                                 SoundType.STONE, smoothSlab, smooth),
                         name + "_smooth_double_slab",  64, false, true);
 
-                if (GENERATE_SMOOTHFURNACES) {
+                if (GENERATE_SMOOTHFURNACES && !buildingOnly) {
                     smoothFurnace = registerBlock(new RockFurnace((float)hardness, (float)blastResistance, toolHardnessLevel, SoundType.STONE, false, burnModifier), name + "_smooth_furnace");
                     registerBlock(new RockFurnace((float)hardness, (float)blastResistance, toolHardnessLevel, SoundType.STONE, true, burnModifier).setLightLevel(0.875F), "lit_" + name + "_smooth_furnace", 64, false, false);
                     GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(smoothFurnace, 1), "xxx", "xyx", "xxx", 'x', smoothSlab, 'y', Blocks.FURNACE));
@@ -650,7 +684,7 @@ public class Mineralogy {
                                     SoundType.STONE, smoothBrickSlab, smoothBrick),
                             name + "_smooth_brick_double_slab",  64, false, true);
 
-                    if (GENERATE_SMOOTHBRICKFURNACES) {
+                    if (GENERATE_SMOOTHBRICKFURNACES && !buildingOnly) {
                         smoothBrickFurnace = registerBlock(new RockFurnace((float)hardness, (float)blastResistance, toolHardnessLevel, SoundType.STONE, false, burnModifier), name + "_smooth_brick_furnace");
                         registerBlock(new RockFurnace((float)hardness, (float)blastResistance, toolHardnessLevel, SoundType.STONE, true, burnModifier).setLightLevel(0.875F), "lit_" + name + "_smooth_brick_furnace", 64, false, false);
                         GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(smoothBrickFurnace, 1), "xxx", "xyx", "xxx", 'x', smoothBrickSlab, 'y', Blocks.FURNACE));

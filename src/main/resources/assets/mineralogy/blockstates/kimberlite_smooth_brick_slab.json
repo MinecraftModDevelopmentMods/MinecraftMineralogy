@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "mineralogy:kimberlite_smooth_brick_slab",
+      "x": 180
+    },
+    "facing=up": {
+      "model": "mineralogy:kimberlite_smooth_brick_slab"
+    },
+    "facing=north": {
+      "model": "mineralogy:kimberlite_smooth_brick_slab",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "mineralogy:kimberlite_smooth_brick_slab",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mineralogy:kimberlite_smooth_brick_slab",
+      "x": 90,
+      "y": 270
+    },
+    "facing=east": {
+      "model": "mineralogy:kimberlite_smooth_brick_slab",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

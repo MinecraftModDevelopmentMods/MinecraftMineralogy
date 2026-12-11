@@ -2,9 +2,11 @@ package zone.moddev.mc.mineralogy.migration;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
 import org.apache.logging.log4j.Logger;
 
 import java.io.BufferedReader;
@@ -110,6 +112,18 @@ public final class LegacyOreConfigMigrator {
                 dimension.addProperty("max_y", settings.maxYExclusive - 1);
                 dimension.addProperty("frequency", settings.frequency);
                 dimension.addProperty("quantity", settings.quantity);
+                // A legacy numeric override described the old all-natural-stone
+                // rule, not the new province/host restrictions. Keep that intent
+                // for this explicitly migrated ore only; other ores use defaults.
+                dimension.remove("geomes");
+                dimension.remove("host_blocks");
+                JsonArray families = new JsonArray();
+                for (String family : new String[] {"sedimentary", "metamorphic",
+                        "igneous_intrusive", "igneous_volcanic"}) families.add(new JsonPrimitive(family));
+                dimension.add("host_families", families);
+                JsonArray tags = new JsonArray();
+                tags.add(new JsonPrimitive("forge:stone"));
+                dimension.add("host_tags", tags);
             }
             writeAtomicallyIfAbsent(override, GSON.toJson(provider) + "\n", logger);
             text.append("result=migrated\noverride=").append(OVERRIDE_FILE).append('\n');

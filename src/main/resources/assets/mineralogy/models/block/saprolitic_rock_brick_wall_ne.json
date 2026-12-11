@@ -1,0 +1,6 @@
+{
+    "parent": "block/wall_ne",
+    "textures": {
+        "wall": "mineralogy:blocks/saprolitic_rock_brick_side"
+    }
+}

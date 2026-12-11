@@ -1,0 +1,8 @@
+{
+  "parent": "mineralogy:block/brick",
+  "textures": {
+    "top": "mineralogy:blocks/vein_quartz",
+    "bottom": "mineralogy:blocks/vein_quartz",
+    "side": "mineralogy:blocks/vein_quartz"
+  }
+}

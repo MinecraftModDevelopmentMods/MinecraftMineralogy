@@ -22,9 +22,9 @@ public class ProviderContractTest {
     @Test
     public void providerUsesTargetNativeSchemaAndStableIds() {
         JsonObject provider = provider();
-        assertEquals(4, provider.get("schema_version").getAsInt());
+        assertEquals(6, provider.get("schema_version").getAsInt());
         assertEquals("mineralogy", provider.get("provider_modid").getAsString());
-        assertEquals(3, provider.get("provider_revision").getAsInt());
+        assertEquals(5, provider.get("provider_revision").getAsInt());
         assertEquals(32, provider.getAsJsonObject("rocks").entrySet().size());
         assertEquals(3, provider.getAsJsonObject("ores").entrySet().size());
         assertTrue(provider.getAsJsonObject("fluid_deposits")
@@ -48,18 +48,62 @@ public class ProviderContractTest {
         assertEquals("mineralogy:basalt", rocks.getAsJsonObject("mineralogy:rock/minecraft/basalt").get("block").getAsString());
         assertEquals("mineralogy:tuff", rocks.getAsJsonObject("mineralogy:rock/minecraft/tuff").get("block").getAsString());
 
-        Set<String> expectedFamilies = new HashSet<String>(Arrays.asList(
-                "sedimentary", "metamorphic", "igneous_intrusive", "igneous_volcanic"));
         for (java.util.Map.Entry<String, com.google.gson.JsonElement> entry : provider.getAsJsonObject("ores").entrySet()) {
             String id = entry.getKey();
             JsonObject dimension = provider.getAsJsonObject("ores").getAsJsonObject(id)
                     .getAsJsonObject("dimensions").getAsJsonObject("minecraft:overworld");
             Set<String> families = new HashSet<String>();
             dimension.getAsJsonArray("host_families").forEach(value -> families.add(value.getAsString()));
-            assertEquals(expectedFamilies, families);
-            assertEquals("forge:stone", dimension.getAsJsonArray("host_tags").get(0).getAsString());
+            assertTrue(families.contains("sedimentary"));
+            assertFalse(families.contains("metamorphic"));
+            assertFalse("A broad stone tag would defeat the family restrictions", dimension.has("host_tags"));
+            JsonObject fallback = dimension.getAsJsonArray("host_blocks").get(0).getAsJsonObject();
+            assertEquals("minecraft:stone", fallback.get("block").getAsString());
+            assertEquals(0, fallback.get("metadata").getAsInt());
             assertFalse(dimension.toString().contains("deepslate"));
         }
+    }
+
+    @Test
+    public void evaporitesAreRegionalAndAllProvincesHaveExplicitWeights() {
+        JsonObject rocks = provider().getAsJsonObject("rocks");
+        for (String name : Arrays.asList("rock_salt", "gypsum")) {
+            JsonObject rock = rocks.getAsJsonObject("mineralogy:rock/mineralogy/" + name);
+            assertTrue(rock.get("weight").getAsDouble() <= 0.42D);
+            JsonObject geomes = rock.getAsJsonObject("geomes");
+            assertEquals(8, geomes.entrySet().size());
+            assertTrue(geomes.get("arid_basin").getAsDouble() >= 2D);
+            assertTrue(geomes.get("coastal_shelf").getAsDouble() <= 0.18D);
+            assertTrue(geomes.get("wetland_basin").getAsDouble() <= 0.08D);
+        }
+        JsonObject biomes = provider().getAsJsonObject("profile_defaults").getAsJsonObject("biomes");
+        assertEquals(3.65D, biomes.getAsJsonObject("minecraft:plains").get("sedimentary_basin").getAsDouble(), 0D);
+        assertEquals(4.3D, biomes.getAsJsonObject("minecraft:birch_forest").get("volcanic_arc").getAsDouble(), 0D);
+    }
+
+    @Test
+    public void mineralOresHaveDifferentDepthsAndProvincePreferences() {
+        JsonObject ores = provider().getAsJsonObject("ores");
+        JsonObject sulfur = oreDimension(ores, "sulfur");
+        JsonObject phosphate = oreDimension(ores, "phosphorous");
+        JsonObject nitrate = oreDimension(ores, "nitrate");
+        assertEquals(12, sulfur.get("min_y").getAsInt());
+        assertEquals(16, phosphate.get("min_y").getAsInt());
+        assertEquals(40, nitrate.get("min_y").getAsInt());
+        assertEquals(80, nitrate.get("max_y").getAsInt());
+        assertEquals(1, nitrate.getAsJsonArray("host_families").size());
+        for (JsonObject ore : Arrays.asList(sulfur, phosphate, nitrate)) {
+            assertEquals(12, ore.get("quantity").getAsInt());
+            assertEquals(8, ore.getAsJsonObject("geomes").entrySet().size());
+        }
+        assertEquals(2.5D, sulfur.getAsJsonObject("geomes").get("volcanic_arc").getAsDouble(), 0D);
+        assertEquals(1.5D, phosphate.getAsJsonObject("geomes").get("coastal_shelf").getAsDouble(), 0D);
+        assertEquals(2D, nitrate.getAsJsonObject("geomes").get("arid_basin").getAsDouble(), 0D);
+    }
+
+    private static JsonObject oreDimension(JsonObject ores, String name) {
+        return ores.getAsJsonObject("mineralogy:ore/mineralogy/" + name + "_ore")
+                .getAsJsonObject("dimensions").getAsJsonObject("minecraft:overworld");
     }
 
     @Test

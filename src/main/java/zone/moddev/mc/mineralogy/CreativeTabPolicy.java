@@ -45,6 +45,8 @@ final class CreativeTabPolicy {
     }
 
     ContentGroup groupFor(Block block) {
+        if (block.getRegistryName() != null && "mineralogy:lateritic_clay".equals(block.getRegistryName().toString()))
+            return ContentGroup.ROCK;
         return groupFor(block.getClass());
     }
 

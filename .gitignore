@@ -31,3 +31,6 @@ classes
 /forge-*-changelog.txt
 
 secret.json
+/local.properties
+/run-standalone-balance-20261112/
+/run-brick-contrast-20261112/

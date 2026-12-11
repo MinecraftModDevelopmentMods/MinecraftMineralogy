@@ -1,0 +1,8 @@
+{
+  "parent": "mineralogy:block/brick",
+  "textures": {
+    "top": "mineralogy:blocks/greisen_smooth",
+    "bottom": "mineralogy:blocks/greisen_smooth",
+    "side": "mineralogy:blocks/greisen_smooth"
+  }
+}

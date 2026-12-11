@@ -40,6 +40,10 @@ public class LegacyOreConfigMigratorTest {
         assertEquals(79, sulfur.get("max_y").getAsInt());
         assertEquals(2.5D, sulfur.get("frequency").getAsDouble(), 0.0D);
         assertEquals(9, sulfur.get("quantity").getAsInt());
+        assertFalse(sulfur.has("geomes"));
+        assertEquals(4, sulfur.getAsJsonArray("host_families").size());
+        assertEquals("forge:stone", sulfur.getAsJsonArray("host_tags").get(0).getAsString());
+        assertTrue(dimension(config, "mineralogy:ore/mineralogy/nitrate_ore").has("geomes"));
         assertArrayEquals(source, Files.readAllBytes(config.toPath()));
     }
 
@@ -49,7 +53,7 @@ public class LegacyOreConfigMigratorTest {
                 + category("ores", defaults(), values(21, 70, 3, 8), defaults());
         File config = config(source);
         LegacyOreConfigMigrator.migrate(config, null);
-        assertEquals(16, dimension(config, "mineralogy:ore/mineralogy/sulfur_ore").get("min_y").getAsInt());
+        assertEquals(12, dimension(config, "mineralogy:ore/mineralogy/sulfur_ore").get("min_y").getAsInt());
         assertEquals(21, dimension(config, "mineralogy:ore/mineralogy/phosphorous_ore").get("min_y").getAsInt());
         assertTrue(report(config).contains("category=ores"));
     }
@@ -66,7 +70,7 @@ public class LegacyOreConfigMigratorTest {
     public void invalidOreFallsBackIndependentlyWhileValidOreMigrates() throws Exception {
         File config = config(category("ores", values(16, 64, 1, 0), values(12, 50, 4, 5), defaults()));
         LegacyOreConfigMigrator.migrate(config, null);
-        assertEquals(16, dimension(config, "mineralogy:ore/mineralogy/sulfur_ore").get("quantity").getAsInt());
+        assertEquals(12, dimension(config, "mineralogy:ore/mineralogy/sulfur_ore").get("quantity").getAsInt());
         assertEquals(12, dimension(config, "mineralogy:ore/mineralogy/phosphorous_ore").get("min_y").getAsInt());
         assertTrue(report(config).contains("ore.sulphur_ore.result=default-invalid"));
     }
@@ -76,7 +80,7 @@ public class LegacyOreConfigMigratorTest {
         File config = config(category("ores", values(16, 64, 0, 16), defaults(), values(16, 64, 1, 0)));
         LegacyOreConfigMigrator.migrate(config, null);
         assertEquals(0.0D, dimension(config, "mineralogy:ore/mineralogy/sulfur_ore").get("frequency").getAsDouble(), 0.0D);
-        assertEquals(16, dimension(config, "mineralogy:ore/mineralogy/nitrate_ore").get("quantity").getAsInt());
+        assertEquals(12, dimension(config, "mineralogy:ore/mineralogy/nitrate_ore").get("quantity").getAsInt());
     }
 
     @Test

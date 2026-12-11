@@ -13,6 +13,6 @@
   "credits": "The MMD community, The Forge and FML guys, geologists everywhere, and the mod authors",
   "logoFile": "",
   "screenshots": [],
-  "dependencies": ["orespawn@[4.0.6,5.0.0)"]
+  "dependencies": ["orespawn@[4.1.7.110021,5.0.0)"]
 }
 ]

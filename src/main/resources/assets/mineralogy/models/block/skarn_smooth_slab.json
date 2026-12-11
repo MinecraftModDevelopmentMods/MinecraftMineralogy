@@ -1,0 +1,7 @@
+{
+  "parent": "mineralogy:block/slab",
+  "textures": {
+    "face": "mineralogy:blocks/skarn_smooth",
+    "side": "mineralogy:blocks/skarn_smooth"
+  }
+}

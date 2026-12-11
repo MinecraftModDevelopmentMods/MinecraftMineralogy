@@ -32,7 +32,7 @@ public class VersionContractTest {
         assertEquals("17", properties.getProperty("gradle_java_version"));
         assertEquals("240974", properties.getProperty("curseforge_project_id"));
         assertEquals("110021", targetFor(minecraftVersion, 1));
-        assertEquals("6.0.2.110021", modVersion);
+        assertEquals("6.1.0.110021", modVersion);
         assertEquals(modVersion, Mineralogy.VERSION);
         assertTrue(modVersion.matches("\\d+\\.\\d+\\.\\d+\\.\\d+"));
     }
@@ -75,9 +75,9 @@ public class VersionContractTest {
         assertEquals("240974", properties.getProperty("cf_project_id"));
         assertEquals("mmd-orespawn", properties.getProperty("cf_requirements"));
         assertEquals("245586", properties.getProperty("orespawn_curse_project_id"));
-        assertEquals("8681675", properties.getProperty("orespawn_curse_file_id"));
-        assertEquals("4.0.6.110021", properties.getProperty("orespawn_version"));
-        assertEquals("9FD6F2D6C5513A45C2B1CBE62F352A4F804FC7EE3EE30C44A6E5266BBF813E6D",
+        assertEquals("9639073", properties.getProperty("orespawn_curse_file_id"));
+        assertEquals("4.1.7.110021", properties.getProperty("orespawn_version"));
+        assertEquals("C25EE775F15A1749B60EF1DD8F23A35E9F46368148FACCAEFAE147E81C3B20B2",
                 properties.getProperty("orespawn_sha256"));
         assertFalse(properties.containsKey("create_api_jar"));
         assertFalse(properties.containsKey("create_deobf_jar"));
@@ -118,7 +118,7 @@ public class VersionContractTest {
     public void humanGuideExplainsFunctionalAndTargetVersions() throws Exception {
         String guide = read(new File("docs/VERSIONS.md"));
         assertTrue(guide.contains("Major.Minor.Bug.Target"));
-        assertTrue(guide.contains("6.0.2.110021"));
+        assertTrue(guide.contains("6.1.0.110021"));
         assertTrue(guide.contains("1.10.2 | Forge | `110021`"));
         assertTrue(guide.contains("loader code `1` for Forge"));
         assertTrue(guide.contains("[6.0.0,7.0.0)"));

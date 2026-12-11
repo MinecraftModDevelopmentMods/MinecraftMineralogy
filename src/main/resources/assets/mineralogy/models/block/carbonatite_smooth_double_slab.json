@@ -1,0 +1,8 @@
+{
+  "parent": "mineralogy:block/brick",
+  "textures": {
+    "top": "mineralogy:blocks/carbonatite_smooth",
+    "bottom": "mineralogy:blocks/carbonatite_smooth",
+    "side": "mineralogy:blocks/carbonatite_smooth"
+  }
+}

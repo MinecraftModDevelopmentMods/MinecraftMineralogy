@@ -102,8 +102,12 @@ public class LocalizationQualityTest {
             }
             for (Map.Entry<String, String> entry : read(file).entrySet()) {
                 if (NON_LATIN_LOCALES.contains(file.getName())) {
+                    // These two labels deliberately retain the official mod names.
+                    String value = entry.getValue();
+                    if ("config.mineralogy.title".equals(entry.getKey())) value = value.replace("Mineralogy", "");
+                    if ("config.mineralogy.restart".equals(entry.getKey())) value = value.replace("OreSpawn", "");
                     assertFalse(file.getName() + " contains an English word in " + entry,
-                            LATIN_WORD.matcher(entry.getValue()).find());
+                            LATIN_WORD.matcher(value).find());
                 } else {
                     Pattern pattern = forbidden.get(file.getName());
                     assertNotNull("Missing forbidden-word policy for " + file.getName(), pattern);
@@ -173,6 +177,8 @@ public class LocalizationQualityTest {
                 "tile.mineralogy.gabbro.name",
                 "tile.mineralogy.hornfels.name"));
         Set<String> french = new HashSet<String>(Arrays.asList(
+                "tile.mineralogy.carbonatite.name",
+                "tile.mineralogy.serpentinite.name",
                 "tile.mineralogy.amphibolite.name",
                 "tile.mineralogy.chert.name",
                 "tile.mineralogy.diabase.name",
@@ -180,6 +186,7 @@ public class LocalizationQualityTest {
                 "tile.mineralogy.gabbro.name",
                 "tile.mineralogy.gneiss.name",
                 "tile.mineralogy.granite.name",
+                "tile.mineralogy.kimberlite.name",
                 "tile.mineralogy.nitrate_block.name",
                 "tile.mineralogy.novaculite.name",
                 "tile.mineralogy.pegmatite.name",

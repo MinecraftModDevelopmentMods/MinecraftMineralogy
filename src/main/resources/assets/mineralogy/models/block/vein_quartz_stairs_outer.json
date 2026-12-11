@@ -1,0 +1,7 @@
+{
+  "parent": "mineralogy:block/stairs_outer",
+  "textures": {
+    "face": "mineralogy:blocks/vein_quartz",
+    "side": "mineralogy:blocks/vein_quartz"
+  }
+}

@@ -14,6 +14,8 @@ plugins {
     id 'net.minecraftforge.gradle' version '7.0.34'
 }
 
+apply from: 'gradle/legacy-libraries.gradle'
+
 group = project.mod_group
 version = project.mod_version
 base.archivesName = 'Mineralogy'
@@ -42,6 +44,27 @@ ext.functional_version = versionParts[0..2].join('.')
 ext.display_version = project.mod_version
 ext.release_tag = project.mod_version
 
+// Development candidates are explicit, checksum-bound and never a publication route.
+def localCandidate = new Properties()
+if (file('local.properties').isFile()) file('local.properties').withInputStream { localCandidate.load(it) }
+def candidateProperty = { String name -> providers.gradleProperty(name).getOrElse(localCandidate.getProperty(name, '')) }
+def candidateRepository = candidateProperty('orespawnCandidateRepository')
+def candidateHash = candidateProperty('orespawnCandidateSha256').toUpperCase(Locale.ROOT)
+ext.oreSpawnCandidateMode = !candidateRepository.isEmpty()
+def oreSpawnCoordinate = "curse.maven:mmd-orespawn-${project.orespawn_curse_project_id}:${project.orespawn_curse_file_id}"
+if (oreSpawnCandidateMode) {
+    if (!(candidateHash ==~ /[0-9A-F]{64}/)) throw new GradleException('Local OreSpawn requires its complete SHA-256')
+    oreSpawnCoordinate = "zone.moddev.mc.orespawn.candidate:OreSpawn:${candidateProperty('orespawnCandidateVersion') ?: '4.1.7.110021'}"
+}
+def mappedOreSpawn = renamer.dependency(oreSpawnCoordinate)
+configurations { oreSpawnRelease { canBeConsumed = false; transitive = false } }
+tasks.withType(PublishToMavenRepository).configureEach {
+    doFirst { if (oreSpawnCandidateMode || project.orespawn_version != '4.1.7.110021') throw new GradleException('Local candidate publication is blocked') }
+}
+tasks.withType(PublishToMavenLocal).configureEach {
+    doFirst { if (oreSpawnCandidateMode || project.orespawn_version != '4.1.7.110021') throw new GradleException('Local candidate publication is blocked') }
+}
+
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(8)
     withSourcesJar()
@@ -65,6 +88,7 @@ tasks.withType(Javadoc).configureEach {
     failOnError = false
     options.encoding = 'UTF-8'
     options.addStringOption('Xdoclint:none', '-quiet')
+    options.addBooleanOption('notimestamp', true)
 }
 
 tasks.withType(AbstractArchiveTask).configureEach {
@@ -116,6 +140,12 @@ minecraft {
 }
 
 repositories {
+    if (oreSpawnCandidateMode) {
+        exclusiveContent {
+            forRepository { maven { name = 'LocalFormationCandidate'; url = uri(candidateRepository) } }
+            filter { includeGroup 'zone.moddev.mc.orespawn.candidate' }
+        }
+    }
     minecraft.mavenizer(it)
     maven fg.forgeMaven
     maven fg.minecraftLibsMaven
@@ -169,13 +199,16 @@ dependencies {
     // though Minecraft 1.10.2 exposes its types to compiling mods.
     compileOnly 'org.lwjgl.lwjgl:lwjgl_util:2.9.4-nightly-20150209'
 
-    // Mineralogy has no compile-time OreSpawn API calls, but every development
-    // and production runtime requires this exact released matching build.
-    runtimeOnly "curse.maven:mmd-orespawn-${project.orespawn_curse_project_id}:${project.orespawn_curse_file_id}"
+    // Compile against the public client extension API and test the same released jar.
+    compileOnly mappedOreSpawn
+    runtimeOnly mappedOreSpawn
+    oreSpawnRelease oreSpawnCoordinate
 
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.mockito:mockito-core:2.28.2'
 }
+
+renamer.mappings.from minecraft.dependency.toSrgFile
 
 tasks.named('processResources', ProcessResources) {
     filteringCharset = 'UTF-8'
@@ -288,7 +321,7 @@ tasks.register('verifyReleaseConfiguration') {
     description = 'Validates versions and all four OreSpawn dependency declarations before release.'
 
     doLast {
-        if (project.mod_version != '6.0.2.110021') {
+        if (project.mod_version != '6.1.0.110021') {
             throw new GradleException("Unexpected Mineralogy release version: ${project.mod_version}")
         }
         if (project.mc_version != '1.10.2' || project.forge_version != '12.18.3.2511') {
@@ -303,10 +336,10 @@ tasks.register('verifyReleaseConfiguration') {
                 || project.curseforge_project_id != project.cf_project_id) {
             throw new GradleException('Unexpected generic release dispatcher metadata')
         }
-        if (project.orespawn_version != '4.0.6.110021'
+        if (project.orespawn_version != '4.1.7.110021'
                 || project.orespawn_curse_project_id != '245586'
-                || project.orespawn_curse_file_id != '8681675'
-                || project.orespawn_sha256 != '9FD6F2D6C5513A45C2B1CBE62F352A4F804FC7EE3EE30C44A6E5266BBF813E6D') {
+                || project.orespawn_curse_file_id != '9639073'
+                || project.orespawn_sha256 != 'C25EE775F15A1749B60EF1DD8F23A35E9F46368148FACCAEFAE147E81C3B20B2') {
             throw new GradleException('Unexpected released OreSpawn dependency')
         }
         if (project.cf_project_id != '240974'
@@ -317,11 +350,11 @@ tasks.register('verifyReleaseConfiguration') {
 
         String source = file('src/main/java/zone/moddev/mc/mineralogy/Mineralogy.java').getText('UTF-8')
         String metadata = file('src/main/resources/mcmod.info').getText('UTF-8')
-        if (!source.contains('required-after:orespawn@[4.0.6,5.0.0)')) {
-            throw new GradleException('Forge metadata no longer requires OreSpawn [4.0.6,5.0.0)')
+        if (!source.contains('required-after:orespawn@[4.1.7.110021,5.0.0)')) {
+            throw new GradleException('Forge metadata no longer requires OreSpawn [4.1.7.110021,5.0.0)')
         }
-        if (!metadata.contains('"orespawn@[4.0.6,5.0.0)"')) {
-            throw new GradleException('mcmod.info no longer requires OreSpawn [4.0.6,5.0.0)')
+        if (!metadata.contains('"orespawn@[4.1.7.110021,5.0.0)"')) {
+            throw new GradleException('mcmod.info no longer requires OreSpawn [4.1.7.110021,5.0.0)')
         }
     }
 }
@@ -338,31 +371,20 @@ tasks.register('verifyReleaseDependencies') {
             "${dependency.group}:${dependency.name}:${dependency.version}".toString()
         }
         String expectedForge = "net.minecraftforge:forge:${project.mc_version}-${project.forge_version}".toString()
-        String expectedOreSpawn = "curse.maven:mmd-orespawn-${project.orespawn_curse_project_id}:${project.orespawn_curse_file_id}".toString()
         if (!declaredCoordinates.contains(expectedForge)) {
             throw new GradleException("Runtime classpath is missing ${expectedForge}; declared ${declaredCoordinates}")
         }
 
-        def oreSpawnArtifacts = artifacts.findAll { artifact ->
-            def id = artifact.moduleVersion.id
-            id.group == 'curse.maven' && id.name.startsWith('mmd-orespawn-')
-        }
-        if (oreSpawnArtifacts.size() != 1
-                || "${oreSpawnArtifacts.first().moduleVersion.id.group}:"
-                + "${oreSpawnArtifacts.first().moduleVersion.id.name}:"
-                + "${oreSpawnArtifacts.first().moduleVersion.id.version}" != expectedOreSpawn) {
-            throw new GradleException("Expected exactly ${expectedOreSpawn}, found "
-                    + oreSpawnArtifacts.collect { it.moduleVersion.id })
-        }
-
+        File oreSpawnFile = configurations.oreSpawnRelease.singleFile
         String actualOreSpawnSha256 = MessageDigest.getInstance('SHA-256')
-                .digest(oreSpawnArtifacts.first().file.bytes).encodeHex().toString().toUpperCase()
-        if (actualOreSpawnSha256 != project.orespawn_sha256) {
+                .digest(oreSpawnFile.bytes).encodeHex().toString().toUpperCase()
+        String expectedHash = oreSpawnCandidateMode ? candidateHash : project.orespawn_sha256
+        if (actualOreSpawnSha256 != expectedHash) {
             throw new GradleException("Released OreSpawn SHA-256 is ${actualOreSpawnSha256}, expected "
-                    + project.orespawn_sha256)
+                    + expectedHash)
         }
 
-        ZipFile oreSpawn = new ZipFile(oreSpawnArtifacts.first().file)
+        ZipFile oreSpawn = new ZipFile(oreSpawnFile)
         try {
             def metadataEntry = oreSpawn.getEntry('mcmod.info')
             if (metadataEntry == null) {
@@ -371,25 +393,31 @@ tasks.register('verifyReleaseDependencies') {
             def metadata = new JsonSlurper().parseText(
                     oreSpawn.getInputStream(metadataEntry).getText(StandardCharsets.UTF_8.name()))
             def mod = metadata instanceof List ? metadata.find { it.modid == 'orespawn' } : metadata
-            if (mod == null || mod.modid != 'orespawn' || mod.version != project.orespawn_version) {
+            if (mod == null || mod.modid != 'orespawn' || mod.version != (oreSpawnCandidateMode ? (candidateProperty('orespawnCandidateVersion') ?: '4.1.7.110021') : project.orespawn_version)) {
                 throw new GradleException('Resolved OreSpawn file does not contain version '
                         + project.orespawn_version)
             }
 
+            if (oreSpawn.getEntry('zone/moddev/mc/orespawn/api/client/WorldSettingsExtensionRegistry.class') == null) {
+                throw new GradleException('Resolved OreSpawn jar is missing its client configuration extension API')
+            }
             def transformerEntry = oreSpawn.getEntry('META-INF/accesstransformer.cfg')
             if (transformerEntry == null) {
                 throw new GradleException('Resolved OreSpawn file is missing its access transformer')
             }
-            List<String> releasedTransformer = oreSpawn.getInputStream(transformerEntry)
-                    .getText(StandardCharsets.UTF_8.name()).readLines()
-                    .findAll { !it.trim().isEmpty() }
+            // Comments are not part of the access rules. The 4.1.6 release
+            // ships the same two SRG rules without the old mapping comments.
+            def accessRules = { List<String> lines ->
+                lines.collect { it.replaceFirst(/#.*/, '').trim() }.findAll { !it.isEmpty() }
+            }
+            List<String> releasedTransformer = accessRules(oreSpawn.getInputStream(transformerEntry)
+                    .getText(StandardCharsets.UTF_8.name()).readLines())
             List<String> expectedReleasedTransformer = [
-                    'public-f net.minecraft.world.WorldProvider field_76578_c # biomeProvider',
-                    'public-f net.minecraft.world.gen.ChunkProviderOverworld field_186001_t # oceanBlock'
+                    'public-f net.minecraft.world.WorldProvider field_76578_c',
+                    'public-f net.minecraft.world.gen.ChunkProviderOverworld field_186001_t'
             ]
-            List<String> developmentTransformer = file(
-                    'gradle/orespawn-development-access-transformer.cfg').readLines('UTF-8')
-                    .findAll { !it.trim().isEmpty() }
+            List<String> developmentTransformer = accessRules(file(
+                    'gradle/orespawn-development-access-transformer.cfg').readLines('UTF-8'))
             List<String> expectedDevelopmentTransformer = [
                     'public-f net.minecraft.world.WorldProvider biomeProvider',
                     'public-f net.minecraft.world.gen.ChunkProviderOverworld oceanBlock'
@@ -472,7 +500,7 @@ tasks.register('verifyReleaseArtifacts') {
             def mod = parsed instanceof List ? parsed.first() : parsed
             if (mod.version != project.mod_version
                     || mod.mcversion != project.mc_version
-                    || mod.dependencies != ['orespawn@[4.0.6,5.0.0)']) {
+                    || mod.dependencies != ['orespawn@[4.1.7.110021,5.0.0)']) {
                 throw new GradleException('Packaged mcmod.info version or OreSpawn dependency is incorrect')
             }
 

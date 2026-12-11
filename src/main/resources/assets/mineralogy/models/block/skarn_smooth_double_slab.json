@@ -1,0 +1,8 @@
+{
+  "parent": "mineralogy:block/brick",
+  "textures": {
+    "top": "mineralogy:blocks/skarn_smooth",
+    "bottom": "mineralogy:blocks/skarn_smooth",
+    "side": "mineralogy:blocks/skarn_smooth"
+  }
+}

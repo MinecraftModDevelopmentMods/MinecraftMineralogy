@@ -1,0 +1,8 @@
+{
+  "parent": "mineralogy:block/brick",
+  "textures": {
+    "top": "mineralogy:blocks/lamproite_smooth",
+    "bottom": "mineralogy:blocks/lamproite_smooth",
+    "side": "mineralogy:blocks/lamproite_smooth"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "mineralogy:block/stairs_normal",
+  "textures": {
+    "face": "mineralogy:blocks/lamproite_smooth",
+    "side": "mineralogy:blocks/lamproite_smooth"
+  }
+}

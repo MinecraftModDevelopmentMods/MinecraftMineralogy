@@ -9,14 +9,14 @@ exact Minecraft/loader target are both visible in one number.
 Major.Minor.Bug.Target
 ```
 
-The first three components are the **functional version**. Mineralogy `6.0.1`
-means major generation 6, minor release 0, and bug revision 1.
+The first three components are the **functional version**. Mineralogy `6.1.0`
+means major generation 6, minor release 1, and bug revision 0.
 
 The fourth component identifies the target build. The complete version for
-this Minecraft 1.10.2 Forge release is therefore:
+this local Minecraft 1.10.2 Forge candidate is therefore:
 
 ```text
-6.0.1.110021
+6.1.0.110021
 ```
 
 This expanded numeric form is compatible with Maven version ordering, but it
@@ -41,7 +41,7 @@ minor digits, and all remaining digits for the Minecraft major version.
 
 | Minecraft | Loader | Target | Example complete version |
 | --- | --- | ---: | --- |
-| 1.10.2 | Forge | `110021` | `6.0.1.110021` |
+| 1.10.2 | Forge | `110021` | `6.0.2.110021` |
 | 1.12.2 | Forge | `112021` | `6.0.0.112021` |
 | 1.18.2 | Forge | `118021` | `6.0.0.118021` |
 | 1.20.6 | Forge | `120061` | `6.0.0.120061` |
@@ -50,7 +50,7 @@ minor digits, and all remaining digits for the Minecraft major version.
 | 26.2 | NeoForge | `2602002` | `6.0.0.2602002` |
 
 The 1.10.2 row records this branch's current release. The other rows illustrate
-target encoding only; they do not claim that the 6.0.1 changes have already
+target encoding only; they do not claim that the 6.0.2 changes have already
 been forward-ported.
 
 Historical Mineralogy releases may also have four numeric components that used
@@ -135,10 +135,9 @@ example, `[6.0.0,7.0.0)` accepts target-qualified Mineralogy 6 releases while
 excluding Mineralogy 7. Minecraft and loader metadata still decide whether a
 particular jar can load on the current game.
 
-Mineralogy 6 also requires OreSpawn `[4.0.6,5.0.0)`. OreSpawn uses the same
-target calculation, so the matching Minecraft 1.10.2 Forge release is
-`4.0.6.110021`. The dependency range deliberately describes the supported
-functional OreSpawn generation; Forge still prevents jars for another
+Mineralogy 6.1 requires OreSpawn `[4.1.7.110021,5.0.0)`. The build pins the matching
+Minecraft 1.10.2 Forge release `4.1.7.110021`. Forge's Config button and OreSpawn's
+Mods directory integration work throughout that range. Forge still prevents jars for another
 Minecraft target from loading together.
 
 Pack maintainers should record the complete four-component versions in pack
@@ -150,7 +149,7 @@ feature generation, not the exact jar.
 The Gradle build reads the complete version from `mod_version`, verifies that
 it has four numeric components, and checks that its Target matches the declared
 Minecraft version and Forge loader. CI build numbers are not appended. For this
-branch, published metadata and artifacts therefore use `6.0.1.110021`.
+branch, published metadata and artifacts therefore use `6.0.2.110021`.
 
 Every release note should state:
 

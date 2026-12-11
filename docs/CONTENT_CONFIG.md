@@ -4,6 +4,13 @@ Mineralogy writes content options to `config/mineralogy.cfg`. Changes require
 a restart. OreSpawn owns terrain, rock, ore, and fluid-deposit placement; its
 world settings are separate from these content and recipe switches.
 
+Open **Mods → Mineralogy → Config** in Forge, or select Mineralogy's cog in
+OreSpawn's **Mods** directory with OreSpawn 4.1 or newer. Both open the same
+screen. **Done** saves edited options; **Escape** leaves them unchanged.
+Restart Minecraft to apply the changes. The **Advanced Construction** group
+contains the historical registration switches; back up a world before turning
+those off.
+
 To add modded terrain blocks that Mineralogy rock may replace, do not add a
 Mineralogy option. Configure OreSpawn's `terrain_dimensions` host list as
 described under **Choosing Which Terrain Blocks Mineralogy Replaces** in the
@@ -42,7 +49,7 @@ drops, Ore Dictionary entries, and integrations remain valid. The dust and
 fertilizer switches are independent, so enabled fertilizer may use dusts from
 existing ore, OreSpawn-generated ore, or another mod.
 
-A clean installation writes these keys. Mineralogy deliberately does not save
+A clean installation writes these keys. Startup deliberately does not rewrite
 an existing `mineralogy.cfg`, so missing keys retain their documented defaults.
 To change them in an older file, add entries to its existing `options` block:
 
@@ -59,13 +66,22 @@ options {
 
 ## Rock recipe compatibility
 
-With `COBBLESTONE_EQUIVILENT=true`, all 27 raw Mineralogy rock families,
-including rock salt, participate in Ore Dictionary `cobblestone` recipes such
+With `COBBLESTONE_EQUIVILENT=true`, all 38 raw Mineralogy rock families,
+including rock salt and the eleven formation/weathering rock families,
+participate in Ore Dictionary `cobblestone` recipes such
 as levers, pistons, dispensers, droppers, and brewing stands. Setting it to
 `false` removes only that broad identity. Rocks remain `stone`, retain their
 material-specific identities, make stone tools and furnaces, and use exact
 Mineralogy slab, stair, and wall recipes. Chert and pumice remain historical
 unconditional cobblestone equivalents.
+
+The eleven expanded families have raw, brick, polished and polished-brick
+blocks, stairs, directional slabs with hidden double slabs, and walls.
+They never register reliefs or furnaces, even if the old global switches are
+enabled. Lateritic clay is raw-only and is not a stone/ore host. Existing
+families and their configuration defaults are unchanged. With all ordinary
+building pieces enabled, this batch adds 219 block IDs; the compatible-mod
+stack still needs an actual runtime registry check, not a theoretical count.
 
 ## Disabling Mineralogy ores
 

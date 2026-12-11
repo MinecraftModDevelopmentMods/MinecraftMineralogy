@@ -1,0 +1,7 @@
+{
+  "parent": "mineralogy:block/stairs_normal",
+  "textures": {
+    "face": "mineralogy:blocks/vein_quartz_smooth_brick_top",
+    "side": "mineralogy:blocks/vein_quartz_smooth_brick_side"
+  }
+}

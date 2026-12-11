@@ -1,0 +1,7 @@
+{
+  "parent": "mineralogy:block/stairs_normal",
+  "textures": {
+    "face": "mineralogy:blocks/kimberlite_brick_top",
+    "side": "mineralogy:blocks/kimberlite_brick_side"
+  }
+}

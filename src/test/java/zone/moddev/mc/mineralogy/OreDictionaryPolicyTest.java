@@ -57,7 +57,11 @@ public class OreDictionaryPolicyTest {
             registeredRocks.add(matcher.group(1));
         }
 
-        assertEquals(RAW_ROCKS, registeredRocks);
+        Set<String> expected = new LinkedHashSet<String>(RAW_ROCKS);
+        expected.add("vein_quartz"); expected.add("kimberlite");
+        assertEquals(expected, registeredRocks);
+        // The additional formation-only families share this same registration helper.
+        assertTrue(source.contains("addStoneType(name, name.equals(\"saprolitic_rock\")"));
         assertTrue(source.contains("OreDictionary.registerOre(\"stone\", rock);\n"
                 + "        OreDictionary.registerOre(\"stone\" + oreDictName, rock);\n"
                 + "        if (oreDictionaryPolicy.cobblestoneEquivalentEnabled()) {\n"

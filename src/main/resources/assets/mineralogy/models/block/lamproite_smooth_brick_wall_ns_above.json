@@ -1,0 +1,6 @@
+{
+    "parent": "block/wall_ns_above",
+    "textures": {
+        "wall": "mineralogy:blocks/lamproite_smooth_brick"
+    }
+}

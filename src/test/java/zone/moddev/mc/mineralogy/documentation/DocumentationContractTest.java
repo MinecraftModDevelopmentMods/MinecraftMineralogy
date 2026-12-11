@@ -44,13 +44,13 @@ public class DocumentationContractTest {
 
         assertTrue(all.contains("Minecraft 1.10.2"));
         assertTrue(all.contains("Forge 12.18.3.2511"));
-        assertTrue(all.contains("OreSpawn 4.0.6"));
+        assertTrue(all.contains("4.1.7.110021"));
         assertTrue(all.contains("JDK 21"));
         assertTrue(all.contains("Gradle 9.6.1"));
         assertTrue(all.contains("ForgeGradle `7.0.34`"));
         assertTrue(all.contains("Java 8 toolchain"));
-        assertTrue(all.contains("schema 4"));
-        assertTrue(all.contains("provider revision 3"));
+        assertTrue(all.contains("schema 6"));
+        assertTrue(all.contains("provider revision 5"));
         assertTrue(all.contains("assets/mineralogy/orespawn/provider.json"));
         assertTrue(all.contains("config/mineralogy-orespawn.json"));
         assertTrue(all.contains("GROUP_TABS_BY_TYPE"));

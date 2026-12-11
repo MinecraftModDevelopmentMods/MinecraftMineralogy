@@ -1,0 +1,6 @@
+{
+    "parent": "block/wall_ne",
+    "textures": {
+        "wall": "mineralogy:blocks/kimberlite_brick_side"
+    }
+}

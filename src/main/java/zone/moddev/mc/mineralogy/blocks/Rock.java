@@ -16,6 +16,10 @@ import java.util.List;
 
 public class Rock extends Block {
     public boolean isStoneEquivalent;
+    private boolean formationMaterial;
+
+    /** Registration-time policy for the expanded natural host-rock families. */
+    public void protectFormationFromNativePatches() { formationMaterial = true; }
 
 
     public Rock(boolean isStoneEquivalent, float hardness, float blastResistance, int toolHardnessLevel, SoundType sound) {
@@ -30,7 +34,10 @@ public class Rock extends Block {
 
 
 
-    @Override public boolean isReplaceableOreGen(IBlockState state, IBlockAccess world, BlockPos pos, com.google.common.base.Predicate<IBlockState> target) { return isStoneEquivalent; }
+    @Override public boolean isReplaceableOreGen(IBlockState state, IBlockAccess world, BlockPos pos, com.google.common.base.Predicate<IBlockState> target) {
+        return isStoneEquivalent && (!formationMaterial
+                || !zone.moddev.mc.orespawn.api.OreSpawnApi.isNativeStonePatchPass());
+    }
 
     @Override
     public List<ItemStack> getDrops(IBlockAccess world, BlockPos pos, IBlockState state, int fortune) {

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "normal": {
+      "model": "mineralogy:greisen_smooth_brick"
+    }
+  }
+}

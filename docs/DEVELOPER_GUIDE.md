@@ -9,13 +9,13 @@
 | Ore Dictionary identities and old-save compatibility | Ore and fluid-deposit placement |
 | Mineralogy's provider declaration and migration | Profiles, UI, retrogen, and templates |
 
-Mineralogy requires OreSpawn `[4.0.6,5.0.0)`. Reusable worldgen integrations
+This local candidate requires OreSpawn `[4.1.7.110021,5.0.0)`. Reusable worldgen integrations
 belong in `zone.moddev.mc.orespawn.api` or an OreSpawn provider rather than
 Mineralogy internals.
 
 ## Packaged Provider
 
-The schema-4, revision-3 provider is at:
+The schema-6, revision-5 provider is at:
 
 ```text
 src/main/resources/assets/mineralogy/orespawn/provider.json
@@ -33,10 +33,22 @@ may supply an authoritative full override at
 ## Ore Dictionary Integration
 
 All raw rocks use `stone` and their material-specific `stone<Name>` identity.
-When the historical `COBBLESTONE_EQUIVILENT` option is enabled, all 27 raw
+When the historical `COBBLESTONE_EQUIVILENT` option is enabled, all 38 raw
 families additionally use `cobblestone`; chert and pumice always retain that
 identity. Gypsum, chalk, rock salt, and both rock salt lamps retain their
 specialty aliases.
+
+The formation batch adds 219 block IDs at the normal building-piece defaults.
+Its eleven rock families are building-only: old global relief/furnace switches
+cannot register reliefs or furnaces for them. Lateritic clay is raw-only.
+Natural formation declarations are separate from the ordinary layer catalogue.
+Use the same OreSpawn compiler for prediction and early placement; do not add a
+late second geology generator. Existing saves without the section receive none.
+
+During local development, ignored `local.properties` selects
+`orespawnCandidateRepository`, `orespawnCandidateVersion` and the complete
+`orespawnCandidateSha256`. The candidate is remapped for development and the
+original runtime jar is checksum-audited. Publishing is blocked in this mode.
 
 Use broad `stone` or `cobblestone` inputs only when any matching material is
 valid. Recipes returning a Mineralogy construction form must use the exact

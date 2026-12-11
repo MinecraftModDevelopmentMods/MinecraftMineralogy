@@ -1,0 +1,6 @@
+{
+  "parent": "block/wall_post",
+  "textures": {
+    "wall": "mineralogy:blocks/saprolitic_rock_smooth_brick_side"
+  }
+}

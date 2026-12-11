@@ -1,0 +1,8 @@
+{
+  "parent": "mineralogy:block/brick",
+  "textures": {
+    "top": "mineralogy:blocks/ferricrete_smooth",
+    "bottom": "mineralogy:blocks/ferricrete_smooth",
+    "side": "mineralogy:blocks/ferricrete_smooth"
+  }
+}

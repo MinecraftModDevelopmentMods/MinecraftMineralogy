@@ -1,0 +1,6 @@
+{
+    "parent": "block/wall_ne",
+    "textures": {
+        "wall": "mineralogy:blocks/nepheline_syenite_smooth_brick"
+    }
+}

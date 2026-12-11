@@ -1,0 +1,8 @@
+{
+  "parent": "mineralogy:block/brick",
+  "textures": {
+    "top": "mineralogy:blocks/syenite_brick_top",
+    "bottom": "mineralogy:blocks/syenite_brick_top",
+    "side": "mineralogy:blocks/syenite_brick_side"
+  }
+}

@@ -1,3 +1,19 @@
+Mineralogy 6.1.0.110021 for Minecraft 1.10.2 Forge
+
+- Add carbonatite, syenite, nepheline syenite, skarn, greisen, serpentinite and lamproite.
+- Add saprolitic rock, lateritic clay and ferricrete without changing the historical saprolite alias.
+- Complete building families for these rocks, vein quartz and kimberlite. Lateritic clay stays raw-only; none of these families adds reliefs or furnaces.
+- Make rough and polished brickwork clearly visible on serpentinite, skarn, nepheline syenite, syenite, carbonatite, kimberlite and vein quartz, including their building pieces.
+- Declare conservative natural intrusions, contacts, pipes, veins and weathering profiles through OreSpawn's formation contract. Realistic Deposits can tune their expression for new worlds.
+- Keep native stone patches from breaking up the expanded natural families according to chunk order, while allowing ordinary metal ores and leaving older families unchanged.
+- Rebalance fresh standalone geology: restore reachable inland basins and volcanic provinces, reduce widespread salt and gypsum, and favour evaporites in dry basins.
+- Give sulfur volcanic/basin preferences, phosphorous sedimentary/intrusive hosts, and shallower, dry-region nitrate. Keep useful local ore finds rather than identical supplies in every rock family.
+- Preserve explicit legacy ore overrides, saved profiles, existing chunks and previous registry identities. Requires released OreSpawn 4.1.7.110021 or newer below 5.0.0.
+
+Mineralogy 6.0.2.110021 for Minecraft 1.10.2 Forge
+
+- Register the sulfur storage block under canonical blockSulfur and British blockSulphur Ore Dictionary names.
+- Document Mineralogy's authoritative sulfur and ocean crude-oil roles in the shared MMD compatibility contract.
 Mineralogy 6.0.1.110021 for Minecraft 1.10.2 Forge
 
 - Requires MMD OreSpawn 4.0.6 and makes OreSpawn the exclusive terrain, strata, ore, and fluid-deposit engine.

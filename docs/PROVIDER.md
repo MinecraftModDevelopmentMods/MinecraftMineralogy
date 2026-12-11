@@ -11,7 +11,7 @@ The exact bytes from the installed build are exported as
 
 ## Current Contents
 
-- Provider schema 4, mod ID `mineralogy`, and provider revision 3.
+- Provider schema 6, mod ID `mineralogy`, and provider revision 5.
 - 32 enabled rock rules across the four geological families.
 - Sulfur, phosphorous, and nitrate ore rules.
 - Minecraft 1.10 heights `0` through `255` and Overworld-only terrain defaults.
@@ -25,6 +25,52 @@ The exact bytes from the installed build are exported as
 
 Mineralogy contains no separate terrain or ore generator. OreSpawn compiles
 and runs this declaration.
+
+## Standalone balance
+
+Fresh standalone profiles now include reachable inland sedimentary basins and
+ancient volcanic provinces. Plains favour basins and birch forests provide a
+volcanic-province opportunity; the surface biome is only a game-scale proxy
+for the underlying geological history, not a claim of active volcanism.
+Common building rocks keep their existing layer sizes and altitude settings.
+Salt and gypsum have lower layer weights and explicit weights in all eight
+geomes, strongly favouring dry basins and suppressing open-coast/wetland beds.
+A productive local bed is still possible; these materials are not removed.
+
+| Mineral ore | Y range | Attempts/chunk before geome weighting | Planned blocks/attempt | Natural hosts and emphasis |
+| --- | --- | ---: | ---: | --- |
+| Sulfur | 12–64 | 0.85 | 12 | Sedimentary/volcanic; volcanic provinces and dry basins |
+| Phosphorous | 16–64 | 1.0 | 12 | Sedimentary/intrusive; shelves and sedimentary basins |
+| Nitrate | 40–80 | 1.5 | 12 | Sedimentary; dry basins, with small supplies elsewhere |
+
+All ranges are inclusive. Geome weights change attempt frequency, not vein
+size. Caves, height and ineligible hosts reduce actual yield. Exact natural
+vanilla stone remains an eligible fallback when strata are disabled; broad
+Ore Dictionary stone tags do not bypass the family restrictions. Decorative
+forms are not included. Crude oil, vanilla ore policy, construction content,
+and the seven specialised formation definitions are unchanged.
+
+These defaults apply to fresh profiles only. Existing global/world profiles
+and complete external provider overrides remain authoritative; no saved
+terrain is rewritten. Explicit non-default legacy ore settings retain their
+old all-natural-stone host/province scope for each migrated ore. Realistic
+Deposits still applies its own automatic realism template when installed.
+
+Seven `rock_formations` declarations add local alkaline complexes, granitic
+contacts, ultramafic alteration, separate kimberlite and lamproite pipes,
+quartz fractures and shallow weathering. They use OreSpawn's shared terrain
+and prediction evaluator, not a second Mineralogy generator. Carbonatite is
+restricted to a subset of alkaline complexes; skarn requires carbonate at
+the contact, and serpentinite requires peridotite. Warm, wet weathering checks
+its parent and places saprolitic rock below clay and ferricrete. None promises ore.
+
+Vein quartz, kimberlite and the new materials are not ordinary layer entries.
+Mineralogy alone uses conservative formation defaults; Realistic Deposits'
+default template increases their expression. New worlds capture definitions
+and algorithm revisions. Missing sections in old worlds stay missing, even
+in later chunks. No formations are retro-generated. The historical
+`mineralogy:saprolite` alias still maps to limestone; the new material is
+`mineralogy:saprolitic_rock`.
 
 ## Pack Override
 

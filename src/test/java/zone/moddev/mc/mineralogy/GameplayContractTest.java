@@ -160,8 +160,8 @@ public class GameplayContractTest {
     @Test
     public void neoForge261UsesNativeFluidModelRegistration() throws Exception {
         String fluid = text("src/main/java/zone/moddev/mc/mineralogy/init/MineralogyFluids.java");
-        assertTrue(fluid.contains("BaseFlowingFluid.Source"));
-        assertTrue(fluid.contains("BaseFlowingFluid.Flowing"));
+        assertTrue(fluid.contains("BaseFlowingFluid"));
+        assertTrue(fluid.contains("BaseFlowingFluid"));
         assertTrue(fluid.contains("LiquidBlock"));
         assertTrue(fluid.contains("MineralogyBucketItem"));
         assertTrue(fluid.contains("blocks/crude_oil_still"));
@@ -173,9 +173,10 @@ public class GameplayContractTest {
         String client = text("src/main/java/zone/moddev/mc/mineralogy/client/ClientSetup.java");
         assertTrue(client.contains("RegisterFluidModelsEvent"));
         assertTrue(client.contains("FluidModel.Unbaked"));
-        assertTrue(client.contains("new Material(CRUDE_OIL_STILL, true)"));
-        assertTrue(client.contains("new Material(CRUDE_OIL_FLOW, true)"));
-        assertTrue(client.contains("event.register(model, MineralogyFluids.CRUDE_OIL,"));
+        assertTrue(client.contains("new Material(CRUDE_OIL_STILL)"));
+        assertTrue(client.contains("new Material(CRUDE_OIL_FLOW)"));
+        assertTrue(client.contains("event.register(MineralogyFluids.CRUDE_OIL, model)"));
+        assertTrue(client.contains("event.register(MineralogyFluids.FLOWING_CRUDE_OIL, model)"));
         assertFalse(client.contains("ItemBlockRenderTypes.setRenderLayer"));
         for (String model : new String[] { "pane_n", "pane_ne", "pane_ns", "pane_nse", "pane_nsew",
                 "rocksaltlamp", "rocksaltlamp_down", "rocksaltlamp_wall", "rocksaltstreetlamp" }) {

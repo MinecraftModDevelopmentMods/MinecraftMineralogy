@@ -14,9 +14,9 @@ forest-rock generation applies to new chunks, not explored terrain.
 
 ## Installing
 
-Mineralogy 6 needs Minecraft 26.3, a compatible NeoForge 26.3 release, and
-OreSpawn 4.0.16.2603002. This release supports NeoForge 26.3 from
-26.3.0.1-beta and is runtime-validated on 26.3.0.8-beta. Do not mix this
+Mineralogy 6 needs Minecraft 26.4, a compatible NeoForge 26.4 release, and
+OreSpawn 4.1.1.2604002. This release supports NeoForge 26.4 from
+26.4.0.34-beta and is runtime-validated on 26.4.0.34-beta. Do not mix this
 NeoForge jar with the separate Forge build.
 Install matching Mineralogy and OreSpawn jars on both clients and servers. Do
 not open a world containing Mineralogy blocks without Mineralogy installed.
@@ -33,7 +33,7 @@ Cyano/`LEGACY` engine with their established family order and layer settings.
 It does not silently convert old terrain to Stable Layers. Back up an important
 world before changing its profile or upgrading mods.
 
-On the first 26.3 start, Mineralogy recognizes the old saved registry and
+On the first 26.4 start, Mineralogy recognizes the old saved registry and
 protects existing Overworld chunks while Minecraft converts them to flattened
 block states. Rock furnaces are converted when their chunk is first loaded;
 their inventory and cooking progress are retained. Old vanilla tile IDs are
@@ -104,7 +104,7 @@ Its **Rock Settings** screen provides four altitude controls:
 - **Minimum Y** (`min_y`) and **Maximum Y** (`max_y`) are inclusive hard limits.
   The rock cannot replace terrain outside them.
 
-Minecraft 26.3 accepts Y `-64` through `319`; Depth Spread accepts `1` through
+Minecraft 26.4 accepts Y `-64` through `319`; Depth Spread accepts `1` through
 `512`. The saved fields are independent of the rock's geological family,
 overall weight, and geome weights, which also affect where it is selected.
 
@@ -132,7 +132,7 @@ terrain replacement through each dimension's `host_blocks` and `host_tags`.
 The packaged Mineralogy profile initially uses `minecraft:stone` and
 `minecraft:deepslate` in the Overworld.
 
-The terrain-host list is not exposed by OreSpawn's 26.3 graphical editor. Stop
+The terrain-host list is not exposed by OreSpawn's 26.4 graphical editor. Stop
 Minecraft or the server before editing the JSON. For defaults inherited by
 worlds created afterward, edit:
 
@@ -166,11 +166,11 @@ each natural terrain block that Mineralogy rock may replace:
 ```
 
 Use `host_tags` when an OreSpawn/pack-provided group is more appropriate; on
-Minecraft 26.3 these resolve through target-native block tags. Exact
+Minecraft 26.4 these resolve through target-native block tags. Exact
 `host_blocks` entries are the clearest choice for one
 modded stone.
 
-Minecraft 26.3 matches a `host_blocks` entry by flattened block registry
+Minecraft 26.4 matches a `host_blocks` entry by flattened block registry
 identity. Add only
 natural base-terrain blocks, not machines, containers, or construction blocks.
 Restart after editing. The change affects only chunks generated afterward;
@@ -179,11 +179,11 @@ OreSpawn never retro-generates Mineralogy rock strata into existing chunks.
 ### Enabling Mineralogy Geology In Another Dimension
 
 OreSpawn can apply Mineralogy rocks to a stone-based mod dimension without a
-separate Mineralogy dimension option. Minecraft 26.3 uses the dimension
+separate Mineralogy dimension option. Minecraft 26.4 uses the dimension
 type's registered ID. For example, use `examplemod:moon` when that is the ID
 documented by the installed dimension mod.
 
-The 26.3 graphical editor does not expose terrain-dimension or rock-membership
+The 26.4 graphical editor does not expose terrain-dimension or rock-membership
 fields. Stop Minecraft or the server and edit the appropriate OreSpawn JSON:
 `config/orespawn-worldgen.json` for defaults inherited by future worlds, or
 `<world>/serverconfig/orespawn-worldgen.json` for an established world.

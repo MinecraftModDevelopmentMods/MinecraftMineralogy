@@ -7,7 +7,9 @@ import zone.moddev.mc.mineralogy.init.RegistrationProperties;
 
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.BlockPos;
@@ -20,12 +22,12 @@ public class DoubleSlab extends Block implements NamedMineralogyBlock {
 	private final int toolHardnessLevel;
 	private final String registryPath;
 
-	public DoubleSlab(float hardness, float blastResistance, int toolHardnessLevel, SoundType sound, Block drops,
+	public DoubleSlab(float hardness, float blastResistance, int toolHardnessLevel, ResourceKey<BlockSoundSet> sound, Block drops,
 			String name) {
 		this(hardness, blastResistance, toolHardnessLevel, sound, drops, drops, name);
 	}
 
-	public DoubleSlab(float hardness, float blastResistance, int toolHardnessLevel, SoundType sound, Block drops,
+	public DoubleSlab(float hardness, float blastResistance, int toolHardnessLevel, ResourceKey<BlockSoundSet> sound, Block drops,
 			Block fullBlock, String name) {
 		super(RegistrationProperties.block(
 				BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.STONE)

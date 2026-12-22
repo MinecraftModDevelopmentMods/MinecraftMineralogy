@@ -4,7 +4,9 @@ import zone.moddev.mc.mineralogy.blocks.Rock;
 import zone.moddev.mc.mineralogy.blocks.RockStairs;
 import zone.moddev.mc.mineralogy.blocks.RockWall;
 
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.BlockItem;
 
@@ -62,7 +64,7 @@ public class Material {
 		if (isBrick)
 			name = name + "_brick";
 
-		rock = new Rock(true, (float)this.hardness, (float)this.blastResistance, (int)this.toolHardnessLevel, SoundType.STONE, name);
+		rock = new Rock(true, (float)this.hardness, (float)this.blastResistance, (int)this.toolHardnessLevel, BlockSoundSets.STONE, name);
 
 		return rock;
 	}
@@ -80,7 +82,7 @@ public class Material {
 		if (isBrick)
 			name = name + "_brick";
 
-		return new RockWall(rock, (float)this.hardness, (float)this.blastResistance, (int)this.toolHardnessLevel, SoundType.STONE, name + "_wall");
+		return new RockWall(rock, (float)this.hardness, (float)this.blastResistance, (int)this.toolHardnessLevel, BlockSoundSets.STONE, name + "_wall");
 	}
 
 	public RockStairs toRockStairs(boolean isSmooth, boolean isBrick) {
@@ -92,7 +94,7 @@ public class Material {
 		if (isBrick)
 			name = name + "_brick";
 
-		return new RockStairs(rock, (float)this.hardness, (float)this.blastResistance, (int)this.toolHardnessLevel, SoundType.STONE, name + "_stairs");
+		return new RockStairs(rock, (float)this.hardness, (float)this.blastResistance, (int)this.toolHardnessLevel, BlockSoundSets.STONE, name + "_stairs");
 	}
 
 	public BlockItem getBlockItem(Rock blockHandle) {

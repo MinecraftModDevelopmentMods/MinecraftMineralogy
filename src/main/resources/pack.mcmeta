@@ -1,10 +1,10 @@
 {
-    "pack": {
-        "description": "mineralogy resources",
-        "max_format": 121,
-        "min_format": [
-            97,
-            1
-        ]
-    }
+  "pack": {
+    "description": "mineralogy resources",
+    "max_format": 129,
+    "min_format": [
+      104,
+      0
+    ]
+  }
 }

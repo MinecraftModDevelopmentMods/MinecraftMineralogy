@@ -45,6 +45,11 @@ public final class TerrainCompatibilityProbe {
                 finish(server, null);
                 return;
             }
+            if (Boolean.getBoolean("mineralogy.compatProbe.iceOnly")) {
+                verifyIceFeatures(server.overworld(), "ice-only");
+                finish(server, null);
+                return;
+            }
             test(server.overworld(), "initial");
             server.reloadResources(server.getPackRepository().getSelectedIds()).whenComplete((unused, failure) -> server.execute(() -> {
                 try {
@@ -64,7 +69,9 @@ public final class TerrainCompatibilityProbe {
         verifyCubes(level, phase);
         verifyCatalysts(level, phase);
         verifyFeatures(level, phase);
+        verifyIceFeatures(level, phase);
         verifyNarrowChecks(level, phase, true);
+        verifyStreetLampSupport(level, phase);
         verifyRootsAndForestRocks(level, phase);
         verifyConstructionResources(level, phase);
         if (!Boolean.getBoolean("mineralogy.compatProbe.constructionDisabled")) {
@@ -266,6 +273,18 @@ public final class TerrainCompatibilityProbe {
             evidence.add(phase + ": native root/forest-rock " + name + "=" + rootPlaced + "/" + placed);
         }
     }
+    private void verifyStreetLampSupport(ServerLevel level, String phase) {
+        BlockPos pos=new BlockPos(912,201,912);
+        var lamp=block("mineralogy:rocksaltstreetlamp");
+        level.setBlock(pos.above(),Blocks.AIR.defaultBlockState(),2);
+        for (Block support:List.of(Blocks.STONE,Blocks.COBBLESTONE_WALL,Blocks.OAK_FENCE,Blocks.AIR)) {
+            level.setBlock(pos.below(),support.defaultBlockState(),2);
+            boolean accepted=lamp.defaultBlockState().canSurvive(level,pos);
+            require(accepted!=(support==Blocks.AIR),"Streetlamp center support "+support+"="+accepted);
+        }
+        evidence.add(phase+": streetlamp accepts solid/wall/fence center supports and rejects air");
+    }
+
     private void verifyNarrowChecks(ServerLevel level, String phase, boolean fixed) throws Exception {
         Object featureRegistry = call(level.registryAccess(), "lookupOrThrow", Registries.FEATURE);
         Object cluster = call(call(featureRegistry, "getOrThrow", ResourceKey.create(Registries.FEATURE, id("minecraft:dripstone_cluster"))), "value");
@@ -280,16 +299,16 @@ public final class TerrainCompatibilityProbe {
         }
         // Exercise the private column walker directly: air, a rock barrier, then
         // air again. A column must stop at natural rock, but not at crafted brick.
-        Class<?> columnType = Class.forName("net.minecraft.world.level.levelgen.feature.LargeDripstoneFeature$LargeDripstone");
-        Class<?> windType = Class.forName("net.minecraft.world.level.levelgen.feature.LargeDripstoneFeature$WindOffsetter");
-        Constructor<?> columnConstructor = columnType.getDeclaredConstructor(BlockPos.class, boolean.class, int.class, double.class, double.class);
+        Class<?> columnType = Class.forName("net.minecraft.world.level.levelgen.feature.LargeSpeleothemFeature$LargeSpeleothem");
+        Class<?> windType = Class.forName("net.minecraft.world.level.levelgen.feature.LargeSpeleothemFeature$WindOffsetter");
+        Constructor<?> columnConstructor = columnType.getDeclaredConstructor(net.minecraft.world.level.block.state.BlockState.class, BlockPos.class, boolean.class, int.class, double.class, double.class);
         columnConstructor.setAccessible(true);
         Object wind = callStatic(windType, "noWind");
         for (String name : List.of("minecraft:stone", "mineralogy:basalt", "mineralogy:basalt_brick")) {
             if (!registered(name)) continue;
             prepareRoom(level, center, Blocks.STONE, 12);
             for (int y = -8; y <= 0; y++) level.setBlock(center.offset(0, y, 0), (y == -2 ? block(name) : Blocks.AIR).defaultBlockState(), 2);
-            Object column = columnConstructor.newInstance(center, false, 2, 0.5, 5.0);
+            Object column = columnConstructor.newInstance(Blocks.DRIPSTONE_BLOCK.defaultBlockState(), center, false, 2, 0.5, 5.0);
             call(column, "placeBlocks", level, RandomSource.create(17), wind);
             boolean stopped = level.getBlockState(center.below(3)).isAir();
             evidence.add(phase + ": native large-column stop " + name + "=" + stopped);
@@ -522,6 +541,35 @@ public final class TerrainCompatibilityProbe {
             }
         }
     }
+    private void verifyIceFeatures(ServerLevel level, String phase) throws Exception {
+        Object registry = call(level.registryAccess(), "lookupOrThrow", Registries.FEATURE);
+        Set<String> terrain = raw();
+        for (String name : List.of("andesite", "basalt", "diorite", "granite", "sandstone", "tuff")) terrain.add("minecraft:" + name);
+        for (String tag : List.of("large_icicle_replaceable", "ice_crevasse_replaceables")) {
+            for (String name : terrain) require(block(name).defaultBlockState().is(blockTag("minecraft:" + tag)), "Missing native ice decoration substrate " + tag + " " + name);
+            if (registered("mineralogy:basalt_brick")) require(!block("mineralogy:basalt_brick").defaultBlockState().is(blockTag("minecraft:" + tag)), "Crafted ice decoration substrate " + tag);
+        }
+        boolean passed = true;
+        for (String feature : List.of("large_icicle", "ice_crevasse")) {
+            Object holder = call(registry, "getOrThrow", ResourceKey.create(Registries.FEATURE, id("minecraft:" + feature)));
+            Object configured = call(holder, "value");
+            int index = 0;
+            for (String substrate : List.of("minecraft:stone", "mineralogy:basalt", "mineralogy:basalt_brick")) {
+                if (!registered(substrate)) continue;
+                BlockPos center = new BlockPos(index++ * 64, 200, 320);
+                int placed = 0;
+                for (long seed : new long[] {3, 17, 81, 109, 531}) {
+                    prepareRoom(level, center, block(substrate), 16);
+                    call(configured, "place", level, level.getChunkSource().getGenerator(), RandomSource.create(seed), center.above());
+                    placed += count(level, center, 16, feature.equals("large_icicle") ? Blocks.PACKED_ICE : Blocks.BRITTLE_ICE);
+                }
+                evidence.add(phase + ": native " + feature + " " + substrate + " blocks=" + placed);
+                passed &= substrate.endsWith("basalt_brick") ? placed == 0 : placed > 0;
+            }
+        }
+        require(passed, "Native 26.4 ice features must accept natural Mineralogy stone and reject crafted rock");
+    }
+
     private static void prepareRoom(ServerLevel level, BlockPos center, Block substrate, int radius) {
         for (int cx = (center.getX() - radius) >> 4; cx <= (center.getX() + radius) >> 4; cx++)
             for (int cz = (center.getZ() - radius) >> 4; cz <= (center.getZ() + radius) >> 4; cz++) { level.setChunkForced(cx, cz, true); level.getChunk(cx, cz); }

@@ -1,5 +1,5 @@
 {
-  "minecraft": "26.3",
+  "minecraft": "26.4",
   "tags": {
     "mineralogy/tags/block/terrain_rocks.json": [
       "minecraft:andesite",
@@ -4763,6 +4763,12 @@
     ],
     "minecraft/tags/block/wall_post_override.json": [
       "mineralogy:rocksaltlamp"
+    ],
+    "minecraft/tags/block/large_icicle_replaceable.json": [
+      "#mineralogy:terrain_rocks"
+    ],
+    "minecraft/tags/block/ice_crevasse_replaceables.json": [
+      "#mineralogy:terrain_rocks"
     ]
   }
 }

@@ -1,0 +1,20 @@
+// Source preparation settings must participate in NeoGradle's cache key.
+tasks.matching { it.name == 'neoFormDecompile' }.configureEach {
+    inputs.property('mineralogyDecompilerArguments', programArguments)
+    inputs.property('mineralogyDecompilerJvmArguments', jvmArguments)
+}
+
+tasks.register('verifyDevelopmentMinecraftSources') {
+    group = 'verification'
+    description = 'Rejects silent decompiler placeholders in the development game.'
+    dependsOn tasks.named('classes')
+    doLast {
+        File incomplete = fileTree(layout.buildDirectory.dir('neoForm')) {
+            include '**/*.java'
+        }.files.find { it.getText('UTF-8').contains("// \$VF: Couldn't be decompiled") }
+        if (incomplete != null) {
+            throw new GradleException("Minecraft decompilation is incomplete: ${incomplete}")
+        }
+    }
+}
+tasks.named('check') { dependsOn tasks.named('verifyDevelopmentMinecraftSources') }

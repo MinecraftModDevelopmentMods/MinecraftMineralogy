@@ -5,7 +5,9 @@ import java.util.List;
 
 import zone.moddev.mc.mineralogy.Mineralogy;
 
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -15,7 +17,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 
 public class RockSalt extends Rock {
 	public RockSalt() {
-		super(false, 1.5F, 10.0F, 0, SoundType.STONE, "rock_salt");
+		super(false, 1.5F, 10.0F, 0, BlockSoundSets.STONE, "rock_salt");
 	}
 
 	@Override

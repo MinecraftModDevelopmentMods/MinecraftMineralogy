@@ -27,7 +27,9 @@ import zone.moddev.mc.mineralogy.blocks.RockWall;
 import zone.moddev.mc.mineralogy.data.MaterialData;
 
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.core.registries.Registries;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -266,9 +268,9 @@ public class Blocks {
 				new Ore("sulfur_ore", "sulfur_dust", 1, 4, 0),
 				new Ore("phosphorous_ore", "phosphorous_dust", 1, 4, 0),
 				new Ore("nitrate_ore", "nitrate_dust", 1, 4, 0),
-				new Rock(false, 1.5F, 10.0F, 0, SoundType.STONE, "sulfur_block"),
-				new Rock(false, 1.5F, 10.0F, 0, SoundType.STONE, "phosphorous_block"),
-				new Rock(false, 1.5F, 10.0F, 0, SoundType.STONE, "nitrate_block")
+				new Rock(false, 1.5F, 10.0F, 0, BlockSoundSets.STONE, "sulfur_block"),
+				new Rock(false, 1.5F, 10.0F, 0, BlockSoundSets.STONE, "phosphorous_block"),
+				new Rock(false, 1.5F, 10.0F, 0, BlockSoundSets.STONE, "nitrate_block")
 		);
 
 		//event.getRegistry().register(MaterialData.BASALT.toRockWall(false, false));
@@ -279,7 +281,7 @@ public class Blocks {
 		Block chert = new Chert();
 		Block gypsum = new Gypsum();
 		Block chalk = new Chalk();
-		Block pumice = new Rock(false, 0.5F, 5.0F, 0, SoundType.STONE, "pumice");
+		Block pumice = new Rock(false, 0.5F, 5.0F, 0, BlockSoundSets.STONE, "pumice");
 
 		registerAll(registry, chert, gypsum, chalk, pumice);
 
@@ -377,27 +379,27 @@ public class Blocks {
 	private static RockStairs createStairs(Block sourceBlock, zone.moddev.mc.mineralogy.data.Material material,
 			boolean isSmooth, boolean isBrick) {
 		return new RockStairs(sourceBlock, (float) material.hardness, (float) material.blastResistance,
-				material.toolHardnessLevel, SoundType.STONE, getVariantName(material, isSmooth, isBrick) + "_stairs");
+				material.toolHardnessLevel, BlockSoundSets.STONE, getVariantName(material, isSmooth, isBrick) + "_stairs");
 	}
 
 	private static RockWall createWall(Block sourceBlock, zone.moddev.mc.mineralogy.data.Material material,
 			boolean isSmooth, boolean isBrick) {
 		return new RockWall(sourceBlock, (float) material.hardness, (float) material.blastResistance,
-				material.toolHardnessLevel, SoundType.STONE, getVariantName(material, isSmooth, isBrick) + "_wall");
+				material.toolHardnessLevel, BlockSoundSets.STONE, getVariantName(material, isSmooth, isBrick) + "_wall");
 	}
 
 	private static RockSlab createSlab(zone.moddev.mc.mineralogy.data.Material material, boolean isSmooth,
 			boolean isBrick) {
 		String name = getVariantName(material, isSmooth, isBrick);
 		return new RockSlab((float) material.hardness, (float) material.blastResistance,
-				material.toolHardnessLevel, SoundType.STONE, name + "_slab", name + "_double_slab");
+				material.toolHardnessLevel, BlockSoundSets.STONE, name + "_slab", name + "_double_slab");
 	}
 
 	private static DoubleSlab createDoubleSlab(Block sourceBlock, Block fullBlock,
 			zone.moddev.mc.mineralogy.data.Material material,
 			boolean isSmooth, boolean isBrick) {
 		return new DoubleSlab((float) material.hardness, (float) material.blastResistance,
-				material.toolHardnessLevel, SoundType.STONE, sourceBlock, fullBlock,
+				material.toolHardnessLevel, BlockSoundSets.STONE, sourceBlock, fullBlock,
 				getVariantName(material, isSmooth, isBrick) + "_double_slab");
 	}
 
@@ -434,7 +436,7 @@ public class Blocks {
 		for (String suffix : suffixes) {
 			register(registry, new RockRelief((float) material.hardness,
 					(float) material.blastResistance / 2.0F, material.toolHardnessLevel,
-					SoundType.STONE, name + "_relief_" + suffix));
+					BlockSoundSets.STONE, name + "_relief_" + suffix));
 		}
 	}
 

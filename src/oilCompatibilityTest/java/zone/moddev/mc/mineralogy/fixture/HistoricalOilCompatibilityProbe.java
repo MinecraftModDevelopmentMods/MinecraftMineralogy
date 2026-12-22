@@ -23,19 +23,15 @@ import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 @Mod(HistoricalOilCompatibilityProbe.MODID)
 public final class HistoricalOilCompatibilityProbe {
     public static final String MODID = "poweradvantage";
 
-    private static final DeferredRegister<FluidType> FLUID_TYPES =
-            DeferredRegister.create(NeoForgeRegistries.FLUID_TYPES, MODID);
     private static final DeferredRegister<Fluid> FLUIDS =
             DeferredRegister.create(BuiltInRegistries.FLUID, MODID);
     private static final DeferredRegister<net.minecraft.world.level.block.Block> BLOCKS =
@@ -43,20 +39,15 @@ public final class HistoricalOilCompatibilityProbe {
     private static final DeferredRegister<Item> ITEMS =
             DeferredRegister.create(BuiltInRegistries.ITEM, MODID);
 
-    private static final DeferredHolder<FluidType, FluidType> TYPE = FLUID_TYPES.register("crude_oil",
-            () -> new FluidType(FluidType.Properties.create().density(850).viscosity(6000)));
-    private static final BaseFlowingFluid.Properties PROPERTIES = new BaseFlowingFluid.Properties(
-            TYPE, HistoricalOilCompatibilityProbe::source,
-            HistoricalOilCompatibilityProbe::flowing)
-            .bucket(HistoricalOilCompatibilityProbe::bucket)
-            .block(HistoricalOilCompatibilityProbe::block)
-            .slopeFindDistance(2)
-            .levelDecreasePerBlock(2)
-            .tickRate(15);
-    private static final DeferredHolder<Fluid, BaseFlowingFluid.Source> SOURCE = FLUIDS.register("crude_oil",
-            () -> new BaseFlowingFluid.Source(PROPERTIES));
-    private static final DeferredHolder<Fluid, BaseFlowingFluid.Flowing> FLOWING = FLUIDS.register("flowing_crude_oil",
-            () -> new BaseFlowingFluid.Flowing(PROPERTIES));
+    private static BaseFlowingFluid createOil() {
+        return new BaseFlowingFluid(Fluid.Properties.of().bucketItem(
+                ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(MODID, "crude_oil_bucket"))),
+                HistoricalOilCompatibilityProbe::block);
+    }
+    private static final DeferredHolder<Fluid, BaseFlowingFluid> SOURCE = FLUIDS.register("crude_oil",
+            HistoricalOilCompatibilityProbe::createOil);
+    private static final DeferredHolder<Fluid, BaseFlowingFluid> FLOWING = FLUIDS.register("flowing_crude_oil",
+            HistoricalOilCompatibilityProbe::createOil);
     private static final DeferredHolder<net.minecraft.world.level.block.Block, LiquidBlock> BLOCK = BLOCKS.register("crude_oil",
             () -> new LiquidBlock(source(),
                     blockProperties(BlockBehaviour.Properties.of().mapColor(MapColor.WATER).replaceable(), "crude_oil")
@@ -68,7 +59,6 @@ public final class HistoricalOilCompatibilityProbe {
                             .craftRemainder(Items.BUCKET).stacksTo(1)));
 
     public HistoricalOilCompatibilityProbe(IEventBus modBus) {
-        FLUID_TYPES.register(modBus);
         FLUIDS.register(modBus);
         BLOCKS.register(modBus);
         ITEMS.register(modBus);

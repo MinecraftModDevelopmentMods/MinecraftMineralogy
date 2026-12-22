@@ -6,7 +6,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
@@ -32,7 +34,7 @@ public class RockSaltStreetLamp extends Block implements NamedMineralogyBlock {
 	public RockSaltStreetLamp() {
 		super(RegistrationProperties.block(
 				BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.IRON_BLOCK).strength(1.0F)
-						.lightLevel(state -> 15).sound(SoundType.METAL), "rocksaltstreetlamp"));
+						.lightLevel(state -> 15).sound(BlockSoundSets.METAL), "rocksaltstreetlamp"));
 		this.registerDefaultState(this.getStateDefinition().any().setValue(FACING, Direction.UP));
 	}
 
@@ -67,7 +69,7 @@ public class RockSaltStreetLamp extends Block implements NamedMineralogyBlock {
 	public boolean canSurvive(BlockState state, LevelReader world, BlockPos pos) {
 		BlockPos supportPos = pos.below();
 		return world.getBlockState(pos.above()).isAir()
-				&& world.getBlockState(supportPos).isFaceSturdy(world, supportPos, Direction.UP);
+				&& Block.canSupportCenter(world, supportPos, Direction.UP);
 	}
 
 	@Override

@@ -65,10 +65,13 @@ public final class RecipeIntegrationAssertions {
     public static void verify(ServerStartedEvent event, boolean enabled, String phase) {
         ServerLevel level = event.getServer().overworld();
         verifyLegacyBlockStateDataFix();
+        exportDefaultBlockStates();
+        verifyLegacyFurnaceInventory();
         verifyMiningTags();
         verifyVanillaRecipes(event, enabled);
         verifySlabRoutes(level);
         verifyFurnaceStateTransitions(level, phase);
+        verifyCrudeOil(level, phase);
         verifyAdvancements(event);
         writeMarker(enabled, phase);
     }
@@ -131,6 +134,94 @@ public final class RecipeIntegrationAssertions {
                 "legacy block-state datafix did not produce lowercase properties: " + modern);
         require(!modern.contains("Name") && !modern.contains("Properties"),
                 "legacy block-state datafix retained uppercase fields: " + modern);
+    }
+
+    private static void verifyLegacyFurnaceInventory() {
+        try {
+        net.minecraft.nbt.CompoundTag furnace = new net.minecraft.nbt.CompoundTag();
+        net.minecraft.nbt.ListTag items = new net.minecraft.nbt.ListTag();
+        net.minecraft.nbt.CompoundTag coal = new net.minecraft.nbt.CompoundTag();
+        coal.putString("id", "minecraft:coal");
+        coal.putByte("Count", (byte)37);
+        coal.putShort("Damage", (short)0);
+        coal.putByte("Slot", (byte)1);
+        items.add(coal);
+        furnace.put("Items", items);
+        java.lang.reflect.Method method = zone.moddev.mc.mineralogy.patching.LegacyWorldDataHook.class
+                .getDeclaredMethod("upgradeLegacyRockFurnaceItems", net.minecraft.nbt.CompoundTag.class, int.class);
+        method.setAccessible(true);
+        method.invoke(null, furnace, 512);
+        net.minecraft.nbt.CompoundTag upgraded = furnace.getListOrEmpty("Items").getCompoundOrEmpty(0);
+        require(upgraded.getIntOr("count", 0) == 37 && upgraded.getByteOr("Slot", (byte)-1) == 1
+                && "minecraft:coal".equals(upgraded.getStringOr("id", "")),
+                "Legacy rock furnace inventory must retain stack count, item and slot through native datafixing");
+        } catch (ReflectiveOperationException failure) {
+            throw new IllegalStateException("Legacy furnace inventory regression could not run", failure);
+        }
+    }
+
+    private static void exportDefaultBlockStates() {
+        var defaults=new com.google.gson.JsonObject();
+        for (var block:net.minecraft.core.registries.BuiltInRegistries.BLOCK) {
+            var id=net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block);
+            if (!id.getNamespace().equals("mineralogy")) continue;
+            var properties=new com.google.gson.JsonObject();
+            block.defaultBlockState().getValues().forEach(value -> properties.addProperty(value.property().getName(),value.valueName()));
+            defaults.add(id.toString(),properties);
+        }
+        try { Files.writeString(Path.of("mineralogy-default-block-states.json"),defaults.toString(),StandardCharsets.UTF_8); }
+        catch(IOException failure) { throw new IllegalStateException(failure); }
+    }
+
+    private static void verifyCrudeOil(ServerLevel level, String phase) {
+        var oil = zone.moddev.mc.mineralogy.init.MineralogyFluids.crudeOilFlowing();
+        var block = zone.moddev.mc.mineralogy.init.MineralogyFluids.crudeOilBlock();
+        var bucket = zone.moddev.mc.mineralogy.init.MineralogyFluids.crudeOilBucket();
+        var legacy = net.minecraft.core.registries.BuiltInRegistries.FLUID.getValue(
+                Identifier.fromNamespaceAndPath("mineralogy", "flowing_crude_oil"));
+        require(legacy != null && legacy != net.minecraft.world.level.material.Fluids.EMPTY,
+                "Legacy flowing oil registry ID disappeared");
+        require(oil.defaultFluidState().isSource(), "Native oil source state");
+        require(!oil.getFlowing(6).isSource() && oil.getFlowing(6).getAmount() == 6,
+                "Native oil flowing state");
+        require(oil.getTickDelay(level) == 15, "Oil tick rate changed");
+        require(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(oil.getBucket()) == bucket,
+                "Native bucket resource key does not resolve to Mineralogy oil bucket");
+        BlockPos kept = new BlockPos(1040, 201, 1024);
+        level.getChunk(kept);
+        if (phase.equals("persisted-reload")) {
+            require(level.getBlockState(kept).is(block) && level.getFluidState(kept).isSource(),
+                    "Saved oil source did not survive restart");
+        } else {
+            for (var direction : net.minecraft.core.Direction.values())
+                level.setBlock(kept.relative(direction), Blocks.BEDROCK.defaultBlockState(), 2);
+            level.setBlock(kept, block.defaultBlockState(), 2);
+        }
+        BlockPos origin = new BlockPos(1024, 201, 1024);
+        for (int x=-3;x<=3;x++) for (int z=-3;z<=3;z++) {
+            level.setBlock(origin.offset(x,-1,z), Blocks.STONE.defaultBlockState(), 2);
+            level.setBlock(origin.offset(x,0,z), Blocks.AIR.defaultBlockState(), 2);
+        }
+        level.setBlock(origin, block.defaultBlockState(), 2);
+        oil.tick(level, origin, level.getBlockState(origin), level.getFluidState(origin));
+        for (var direction : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            var adjacent = level.getFluidState(origin.relative(direction));
+            require(adjacent.is(oil) && !adjacent.isSource() && adjacent.getAmount() == 6,
+                    "Oil did not flow with the retained two-level drop-off: " + direction);
+        }
+        var flowingPos=origin.east();
+        require(block.pickupBlock(null,level,flowingPos,level.getBlockState(flowingPos)).isEmpty(),
+                "Flowing oil incorrectly produced a bucket");
+        require(block.pickupBlock(null,level,origin,level.getBlockState(origin)).is(bucket)
+                        && level.getBlockState(origin).isAir(),
+                "Source oil pickup did not return the bucket and remove the source");
+        try {
+            Files.writeString(Path.of("crude-oil-"+phase+".properties"),
+                    "source_state=true\nflowing_state=true\nlegacy_id=true\ntick_delay=15\n"
+                    +"drop_off=2\nnative_bucket_key=true\nsource_pickup=true\nflowing_pickup_rejected=true\n"
+                    +"saved_source="+(phase.equals("persisted-reload")?"verified":"prepared")+"\n",
+                    StandardCharsets.UTF_8);
+        } catch(IOException failure) { throw new IllegalStateException(failure); }
     }
 
     private static void verifyMiningTags() {

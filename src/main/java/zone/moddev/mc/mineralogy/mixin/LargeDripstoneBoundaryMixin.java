@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
 /** Stop an exposed column at natural Mineralogy terrain, just as at stone. */
-@Mixin(targets = "net.minecraft.world.level.levelgen.feature.LargeDripstoneFeature$LargeDripstone")
+@Mixin(targets = "net.minecraft.world.level.levelgen.feature.LargeSpeleothemFeature$LargeSpeleothem")
 public abstract class LargeDripstoneBoundaryMixin {
     @Redirect(method = "placeBlocks", at = @At(value = "FIELD",
             target = "Lnet/minecraft/tags/BlockTags;BASE_STONE_OVERWORLD:Lnet/minecraft/tags/TagKey;"), require = 1, expect = 1, allow = 1)

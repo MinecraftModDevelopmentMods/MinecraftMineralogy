@@ -9,7 +9,9 @@ import zone.moddev.mc.mineralogy.init.RegistrationProperties;
 
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -25,7 +27,7 @@ public class Rock extends Block implements NamedMineralogyBlock {
 	private final String registryPath;
 
 	public Rock(boolean isStoneEquivalent, float hardness, float blastResistance, int toolHardnessLevel,
-			SoundType sound, String name) {
+			ResourceKey<BlockSoundSet> sound, String name) {
 		super(RegistrationProperties.block(
 				BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).strength(hardness, blastResistance).sound(sound)
 						.requiresCorrectToolForDrops(), name));

@@ -40,7 +40,7 @@ public class MineralogyLiquidBlock extends LiquidBlock {
 
 	@Override
 	public boolean skipRendering(BlockState state, BlockState adjacentState, Direction direction) {
-		return adjacentState.getFluidState().getType().isSame(getFluid());
+		return adjacentState.getFluidState().is(getFluid());
 	}
 
 	@Override
@@ -68,7 +68,7 @@ public class MineralogyLiquidBlock extends LiquidBlock {
 	public ItemStack pickupBlock(@Nullable LivingEntity player, LevelAccessor world, BlockPos pos, BlockState state) {
 		if (state.getValue(LEVEL) == 0) {
 			world.setBlock(pos, Blocks.AIR.defaultBlockState(), 11);
-			return new ItemStack(getFluid().getBucket());
+			return new ItemStack(zone.moddev.mc.mineralogy.init.MineralogyFluids.crudeOilBucket());
 		}
 		return ItemStack.EMPTY;
 	}

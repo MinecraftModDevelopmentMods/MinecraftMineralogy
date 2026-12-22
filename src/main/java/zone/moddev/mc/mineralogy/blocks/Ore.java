@@ -8,7 +8,9 @@ import zone.moddev.mc.mineralogy.init.RegistrationProperties;
 
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -30,7 +32,7 @@ public class Ore extends Block implements NamedMineralogyBlock {
 	public Ore(String name, String dropItemName, int minNumberDropped, int maxNumberDropped, int pickLevel) {
 		super(RegistrationProperties.block(
 				BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.STONE)
-						.strength(1.5F, 5.0F).sound(SoundType.STONE).requiresCorrectToolForDrops(), name));
+						.strength(1.5F, 5.0F).sound(BlockSoundSets.STONE).requiresCorrectToolForDrops(), name));
 		this.registryPath = name;
 		this.dropItemName = dropItemName;
 		this.dropAdduct = minNumberDropped;

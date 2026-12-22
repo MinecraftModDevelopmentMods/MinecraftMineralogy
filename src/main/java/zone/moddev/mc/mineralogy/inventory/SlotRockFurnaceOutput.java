@@ -25,7 +25,7 @@ public class SlotRockFurnaceOutput extends Slot {
 
 	public SlotRockFurnaceOutput(Player player, TileEntityRockFurnace furnace, int index, int xPosition,
 			int yPosition) {
-		super(furnace, index, xPosition, yPosition);
+		super(furnace, index, xPosition, yPosition, Slot.Section.RESULT);
 		this.player = player;
 		this.furnace = furnace;
 	}

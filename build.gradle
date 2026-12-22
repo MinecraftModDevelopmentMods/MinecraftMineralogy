@@ -36,18 +36,18 @@ def mavenizerLicense = mavenizerToolsDirectory.file('LICENSE-MAVENIZER.txt')
 def mavenizerReadme = mavenizerToolsDirectory.file('README.md')
 def mavenizerFixtureChecksums = [
         (mavenizerCompatibilityJar.asFile):
-                '4150926F33A696B2088AB2675C1C3B45745CE4F9F2DEB31CCD88C9ADC834062F',
+                '7B08594EFC8139638FF0FE49086FAA9D3F919C42C30E5DBD2AE09100536A8322',
         (mavenizerRuleManifest.asFile):
-                '829400D74ECB1BF0CC6107D9980B8328365E3F56D9A5342002D8DF340571BDB7',
+                '9D95B57C6C7188BF1F976FEFED61EF9B0885DFBFBE4DA8540FBA2BF7DB8F5250',
         (mavenizerSourcePatch.asFile):
-                'F1402D730A356589AE46C2483AC10E41062E28A748FEBB72F6CB663A28027A41',
+                'A1080C14A257BD053A11055A3F77F78DFA4C292CB585F34E997E49E4E46003BC',
         (mavenizerLicense.asFile):
                 '20C17D8B8C48A600800DFD14F95D5CB9FF47066A9641DDEAB48DC54AEC96E331',
         (mavenizerReadme.asFile):
-                '45AA8B3238D2E8A873FF49862A8EA1ADDBC186E39655436723C0C85773447D36'
+                'EF457DFD6B4EF9174C90583047401CE1323C4D244DEEF453407E730987855A2D'
 ]
 
-// ForgeGradle invokes Mavenizer while configuring Forge 66. Verify the exact
+// ForgeGradle invokes Mavenizer while configuring Forge 67. Verify the exact
 // target-aware build-only tool and rule manifest before any fixture code runs.
 [mavenizerCompatibilityJar.asFile, mavenizerRuleManifest.asFile].each { fixture ->
     if (!fixture.isFile()) {
@@ -88,8 +88,8 @@ def versionParts = project.mod_version.toString().tokenize('.')
 if (versionParts.size() != 4 || !versionParts.every { it ==~ /\d+/ }) {
     throw new GradleException("mod_version must use Major.Minor.Bug.Target numeric form: ${project.mod_version}")
 }
-if (versionParts[3] != '2603001') {
-    throw new GradleException("Mineralogy 26.3 Forge releases must use target 2603001: ${project.mod_version}")
+if (versionParts[3] != '2604001') {
+    throw new GradleException("Mineralogy 26.4 Forge releases must use target 2604001: ${project.mod_version}")
 }
 
 java {
@@ -101,8 +101,8 @@ java {
     withJavadocJar()
 }
 
-// ForgeGradle declares Slime Launcher as Java 8-compatible, but Forge 66 and
-// Minecraft 26.3 require Java 25. Keep IDE launch generation on the same
+// ForgeGradle declares Slime Launcher as Java 8-compatible, but Forge 67 and
+// Minecraft 26.4 require Java 25. Keep IDE launch generation on the same
 // qualified target runtime as compilation and packaged execution.
 fgtools.configure('slimelauncher') {
     javaLauncher.set(javaToolchains.launcherFor {
@@ -159,7 +159,7 @@ minecraft {
 def developmentModOutput = layout.buildDirectory.dir('forge-run-mod-classes/main')
 def prepareDevelopmentMod = tasks.register('prepareDevelopmentMod', Sync) {
     group = 'ide'
-    description = 'Merges production classes and resources for Forge 66 development discovery.'
+    description = 'Merges production classes and resources for Forge 67 development discovery.'
     dependsOn tasks.named('classes')
     from sourceSets.main.output.classesDirs
     from sourceSets.main.output.resourcesDir
@@ -226,7 +226,7 @@ configurations {
 
 dependencies {
     implementation(minecraft.dependency("net.minecraftforge:forge:${project.mc_version}-${project.forge_version}")) {
-        // Forge 66 exposes mixinextras-common for compilation while
+        // Forge 67 exposes mixinextras-common for compilation while
         // mixinextras-forge already supplies the complete runtime. Buildship
         // otherwise places both modules on the Eclipse launch module path,
         // where their shared packages fail Java 25 module resolution before
@@ -234,7 +234,7 @@ dependencies {
         // common annotation artifact is unnecessary here.
         exclude group: 'io.github.llamalad7', module: 'mixinextras-common'
     }
-    // Forge 66 uses official names in both development and production, so the
+    // Forge 67 uses official names in both development and production, so the
     // exact released OreSpawn artifact is suitable for ordinary runtime use.
     runtimeOnly "curse.maven:mmd-orespawn-${project.orespawn_curse_project_id}:${project.orespawn_curse_file_id}"
     orespawnRelease "curse.maven:mmd-orespawn-${project.orespawn_curse_project_id}:${project.orespawn_curse_file_id}"
@@ -292,6 +292,14 @@ processResources {
 ['compileJava', 'processResources'].each { taskName ->
     tasks.named(taskName) {
         outputs.doNotCacheIf('ForgeGradle merged main output has multiple producers') { true }
+    }
+}
+
+// ForgeGradle also merges test classes and resources. A cached resource restore
+// must not erase compiled tests and turn a real unit run into an empty suite.
+['compileTestJava', 'processTestResources'].each { taskName ->
+    tasks.named(taskName) {
+        outputs.doNotCacheIf('ForgeGradle merged test output has multiple producers') { true }
     }
 }
 
@@ -559,13 +567,13 @@ tasks.register('verifyMavenizerCompatibilityFixture') {
         }
 
         def parsed = new JsonSlurper().parse(mavenizerRuleManifest.asFile)
-        String target = 'net.minecraftforge:forge:26.3-66.0.0'
+        String target = 'net.minecraftforge:forge:26.4-67.0.8'
         if (parsed.schema != 1 || parsed.targets.keySet() != [target] as Set) {
             throw new GradleException('Mavenizer target-rule manifest has unexpected targets or schema')
         }
         def forgeRules = parsed.targets[target]
         if (forgeRules.expectedApplications != 0 || !forgeRules.rules.isEmpty()) {
-            throw new GradleException('Forge 66 Mavenizer target must be an explicit zero-rule qualification')
+            throw new GradleException('Forge 67 Mavenizer target must be an explicit zero-rule qualification')
         }
 
         ZipFile fixtureJar = new ZipFile(mavenizerCompatibilityJar.asFile)
@@ -613,7 +621,7 @@ tasks.register('verifyMavenizerCompatibilityFixture') {
         String licenseText = mavenizerLicense.asFile.getText('UTF-8')
         if (!readme.contains('6968241ce7a0a902cdc1c534b976e8373a423091')
                 || !readme.contains('Temurin `25.0.3+9`')
-                || !readme.contains('26.3-66.0.0')) {
+                || !readme.contains('26.4-67.0.8')) {
             throw new GradleException('Mavenizer provenance, target, or Java 25 build instructions are incomplete')
         }
         if (!patchText.contains('SourceCompatibilityPatcher.java')
@@ -632,7 +640,7 @@ def java25Launcher = javaToolchains.launcherFor {
 }
 tasks.register('verifyJava25Toolchain') {
     group = 'verification'
-    description = 'Verifies the exact Temurin Java 25 runtime used by Forge 66.'
+    description = 'Verifies the exact Temurin Java 25 runtime used by Forge 67.'
     doLast {
         def metadata = java25Launcher.get().metadata
         String runtimeVersion = metadata.javaRuntimeVersion
@@ -647,16 +655,16 @@ tasks.register('verifyJava25Toolchain') {
 
 tasks.register('verifyReleaseConfiguration') {
     group = 'verification'
-    description = 'Verifies the exact Mineralogy 26.3 release identity.'
+    description = 'Verifies the exact Mineralogy 26.4 release identity.'
     dependsOn tasks.named('verifyMavenizerCompatibilityFixture')
     doLast {
-        if (project.mod_version != '6.1.4.2603001'
+        if (project.mod_version != '6.1.4.2604001'
                 || project.mod_group != expectedMavenGroup
-                || project.minecraft_version != '26.3'
-                || project.forge_version != '66.0.0'
+                || project.minecraft_version != '26.4'
+                || project.forge_version != '67.0.8'
                 || project.mcp_mappings_channel != 'official'
-                || project.mcp_mappings_version != '26.3') {
-            throw new GradleException('Unexpected Mineralogy 26.3 release identity')
+                || project.mcp_mappings_version != '26.4') {
+            throw new GradleException('Unexpected Mineralogy 26.4 release identity')
         }
     }
 }
@@ -665,9 +673,9 @@ tasks.register('verifyReleaseDependencies') {
     group = 'verification'
     description = 'Resolves and verifies the exact released OreSpawn dependency.'
     doLast {
-        if (project.mod_version != '6.1.4.2603001'
+        if (project.mod_version != '6.1.4.2604001'
                 || project.minecraft_version != project.mc_version
-                || project.mc_version != '26.3'
+                || project.mc_version != '26.4'
                 || project.loader_name != 'forge'
                 || project.loader_code != '1'
                 || project.java_version != '25'
@@ -676,9 +684,9 @@ tasks.register('verifyReleaseDependencies') {
                 || project.curseforge_project_id != '240974') {
             throw new GradleException('Unexpected generic release dispatcher metadata')
         }
-        if (project.orespawn_version != '4.0.16.2603001' ||
+        if (project.orespawn_version != '4.1.2.2604001' ||
                 project.orespawn_curse_project_id != '245586' ||
-                project.orespawn_curse_file_id != '8934944') {
+                project.orespawn_curse_file_id != '10521927') {
             throw new GradleException('Unexpected OreSpawn release coordinates')
         }
         File artifact = configurations.orespawnRelease.resolvedConfiguration.resolvedArtifacts
@@ -742,10 +750,10 @@ tasks.register('verifyReleaseArtifacts') {
             }
             def packMetadata = new JsonSlurper().parse(
                     zip.getInputStream(zip.getEntry('pack.mcmeta')))
-            if (packMetadata.pack?.max_format != 121
-                    || packMetadata.pack?.min_format != [97, 1]) {
+            if (packMetadata.pack?.max_format != 129
+                    || packMetadata.pack?.min_format != [104, 0]) {
                 throw new GradleException(
-                        "Unexpected Minecraft 26.3 pack formats: ${packMetadata.pack}")
+                        "Unexpected Minecraft 26.4 pack formats: ${packMetadata.pack}")
             }
             def manifestEntry = zip.getEntry('META-INF/MANIFEST.MF')
             if (manifestEntry == null) throw new GradleException('Release jar is missing META-INF/MANIFEST.MF')
@@ -822,7 +830,7 @@ tasks.register('verifyReleaseArtifacts') {
                             ['mineralogy:rocksaltlamp'] as Set ||
                     tagIds('data/minecraft/tags/fluid/entity_floatable.json') !=
                             ['mineralogy:crude_oil', 'mineralogy:flowing_crude_oil'] as Set) {
-                throw new GradleException('Minecraft 26.3 motion and fluid semantic tags are invalid')
+                throw new GradleException('Minecraft 26.4 motion and fluid semantic tags are invalid')
             }
             def mineralogyOres = ['mineralogy:nitrate_ore', 'mineralogy:phosphorous_ore',
                                   'mineralogy:sulfur_ore'] as Set
@@ -831,7 +839,7 @@ tasks.register('verifyReleaseArtifacts') {
                     tagIds('data/minecraft/tags/item/ores.json') != mineralogyOres ||
                     tagIds('data/c/tags/block/ores.json') != oreAggregates ||
                     tagIds('data/c/tags/item/ores.json') != oreAggregates) {
-                throw new GradleException('Minecraft 26.3 ore semantic tags are invalid')
+                throw new GradleException('Minecraft 26.4 ore semantic tags are invalid')
             }
             def locales = names.findAll { it ==~ /assets\/mineralogy\/lang\/[a-z_]+\.json/ }
             if (locales.size() != 17) {
@@ -840,7 +848,7 @@ tasks.register('verifyReleaseArtifacts') {
             def legacyItemModels = names.findAll { it ==~ /assets\/mineralogy\/models\/item\/[^\/]+\.json/ }
             def itemDefinitions = names.findAll { it ==~ /assets\/mineralogy\/items\/[^\/]+\.json/ }
             if (legacyItemModels.size() != 1144 || itemDefinitions.size() != 928) {
-                throw new GradleException('Release jar must contain 1,144 legacy item models and 928 Forge 66 item definitions')
+                throw new GradleException('Release jar must contain 1,144 legacy item models and 928 Forge 67 item definitions')
             }
             itemDefinitions.each { definitionName ->
                 String id = definitionName.substring(
@@ -851,7 +859,7 @@ tasks.register('verifyReleaseArtifacts') {
                 def definition = new JsonSlurper().parse(zip.getInputStream(zip.getEntry(definitionName)))
                 if (definition.model?.type != 'minecraft:model' ||
                         definition.model?.model != "mineralogy:item/${id}") {
-                    throw new GradleException("Invalid Forge 66 item definition: ${definitionName}")
+                    throw new GradleException("Invalid Forge 67 item definition: ${definitionName}")
                 }
             }
             zip.entries().findAll { !it.directory && it.name.endsWith('.class') }.each { entry ->
@@ -877,7 +885,7 @@ tasks.register('verifyReleaseArtifacts') {
                     ?.dimensions?.get('minecraft:overworld')
             if (!provider.rocks.values().every { it.min_y == -64 && it.max_y == 319 }
                     || oil?.min_y != -48 || oil?.max_y != 48) {
-                throw new GradleException('Packaged provider does not use Minecraft 26.3 world heights')
+                throw new GradleException('Packaged provider does not use Minecraft 26.4 world heights')
             }
             if (provider.rocks['mineralogy:rock/minecraft/basalt']?.block != 'minecraft:basalt' ||
                     provider.rocks['mineralogy:rock/minecraft/tuff']?.block != 'minecraft:tuff' ||
@@ -894,7 +902,7 @@ tasks.register('verifyReleaseArtifacts') {
                         dimension?.host_blocks == ['minecraft:stone', 'minecraft:deepslate'] &&
                                 dimension?.host_tags == []
                     }) {
-                throw new GradleException('Packaged provider does not use the Minecraft 26.3 native-rock and deepslate contract')
+                throw new GradleException('Packaged provider does not use the Minecraft 26.4 native-rock and deepslate contract')
             }
             byte[] providerBytes = zip.getInputStream(
                     zip.getEntry('data/mineralogy/orespawn/provider.json')).bytes
@@ -918,7 +926,7 @@ tasks.register('verifyReleaseArtifacts') {
                     || allTheRocks.display?.background !=
                             'minecraft:gui/advancements/backgrounds/stone'
                     || allTheRocks.display.icon.containsKey('item')) {
-                throw new GradleException('Custom advancement icon must use the Minecraft 26.3 item-stack id field')
+                throw new GradleException('Custom advancement icon must use the Minecraft 26.4 item-stack id field')
             }
             Closure<Integer> verifyRecipeUnlockCriteria
             verifyRecipeUnlockCriteria = { node, String source ->
@@ -929,7 +937,7 @@ tasks.register('verifyReleaseArtifacts') {
                                 !(node.conditions?.recipes instanceof String) ||
                                 node.conditions.recipes.isEmpty()) {
                             throw new GradleException(
-                                    "Invalid Minecraft 26.3 recipe-unlock criterion in ${source}")
+                                    "Invalid Minecraft 26.4 recipe-unlock criterion in ${source}")
                         }
                         count++
                     }
@@ -978,7 +986,7 @@ tasks.register('verifyReleaseArtifacts') {
                                     ? holderSet.isEmpty() || holderSet.any { !(it instanceof String) || it.isEmpty() }
                                     : !(holderSet instanceof String) || holderSet.isEmpty()
                         }) {
-                            throw new GradleException("Invalid Minecraft 26.3 item predicate in ${source}: ${criterionName}")
+                            throw new GradleException("Invalid Minecraft 26.4 item predicate in ${source}: ${criterionName}")
                         }
                     }
                 }
@@ -989,7 +997,7 @@ tasks.register('verifyReleaseArtifacts') {
             }.each { entryName ->
                 def advancement = new JsonSlurper().parse(zip.getInputStream(zip.getEntry(entryName)))
                 if (advancement.sends_telemetry_event != false) {
-                    throw new GradleException("Minecraft 26.3 recipe advancement must disable telemetry: ${entryName}")
+                    throw new GradleException("Minecraft 26.4 recipe advancement must disable telemetry: ${entryName}")
                 }
                 if (advancement.criteria != null) verifyAdvancementPredicates(advancement, entryName)
             }
@@ -1065,7 +1073,7 @@ tasks.register('verifyReleaseArtifacts') {
                 }
                 if (recipe in ['furnace', 'brewing_stand'] &&
                         !data.recipes.every { !it.recipe.containsKey('category') }) {
-                    throw new GradleException("Minecraft 26.3 recipe must omit removed category: ${recipe}")
+                    throw new GradleException("Minecraft 26.4 recipe must omit removed category: ${recipe}")
                 }
             }
             ['coast', 'sentry', 'vex'].each { template ->
@@ -1099,10 +1107,10 @@ tasks.register('verifyReleaseArtifacts') {
                     if (recipe.endsWith('_stonecutting')) {
                         if (!(nested.result instanceof Map) || nested.result.id == null
                                 || nested.result.count != 2 || nested.containsKey('count')) {
-                            throw new GradleException("Invalid Minecraft 26.3 stonecutting result: ${recipe}")
+                            throw new GradleException("Invalid Minecraft 26.4 stonecutting result: ${recipe}")
                         }
                     } else if (nested.result?.id == null) {
-                        throw new GradleException("Invalid Minecraft 26.3 slab result: ${recipe}")
+                        throw new GradleException("Invalid Minecraft 26.4 slab result: ${recipe}")
                     }
                 }
             }
@@ -1178,7 +1186,7 @@ tasks.register('verifyReleaseArtifacts') {
             def wallBlockstates = names.findAll { it ==~ /assets\/mineralogy\/blockstates\/.+_wall\.json/ }
             def tallWallModels = names.findAll { it ==~ /assets\/mineralogy\/models\/block\/.+_wall_side_tall\.json/ }
             if (wallBlockstates.size() != 108 || tallWallModels.size() != 108) {
-                throw new GradleException("Release jar must contain all 108 Forge 66 wall blockstates and tall-side models")
+                throw new GradleException("Release jar must contain all 108 Forge 67 wall blockstates and tall-side models")
             }
         }
         finally {
@@ -1271,7 +1279,7 @@ tasks.withType(PublishToMavenRepository).configureEach {
             : tasks.named('verifyPreparedReleaseArtifacts'))
 }
 
-tasks.register('syncForge66EclipseLaunches') {
+tasks.register('syncForge67EclipseLaunches') {
     group = 'ide'
     dependsOn tasks.named('processResources')
     mustRunAfter tasks.named('genEclipseRuns')
@@ -1305,7 +1313,7 @@ tasks.register('syncForge66EclipseLaunches') {
                 'show.executions.view=false',
                 ''
         ].join('\r\n'), 'UTF-8')
-        // Forge 66 loads the mod solely from Eclipse's merged bin/main output.
+        // Forge 67 loads the mod solely from Eclipse's merged bin/main output.
         // Copy the processed production resources as a normal doLast action so
         // token-expanded metadata and externally edited JSON cannot lag behind
         // the source tree without making bin/main a Gradle-owned task output.
@@ -1375,7 +1383,7 @@ tasks.register('syncForge66EclipseLaunches') {
 
             // Some ForgeGradle/Slime Launcher combinations emit this VM
             // argument and some do not. Quote it when present, without making
-            // the Forge 66 launch depend on an obsolete argument.
+            // the Forge 67 launch depend on an obsolete argument.
             String legacyClassPathPrefix = '-DlegacyClassPath.file='
             int legacyClassPathStart = text.indexOf(legacyClassPathPrefix)
             if (legacyClassPathStart >= 0) {
@@ -1493,7 +1501,7 @@ tasks.register('verifyEclipseProductionClasspath') {
             String mainOutput = new File(projectDir, 'bin/main').absolutePath
             String expectedModClasses = "mineralogy%%${mainOutput}"
             if (!launch.contains(expectedModClasses)) {
-                throw new GradleException("Eclipse launch is not using Forge 66's merged production output: ${name}")
+                throw new GradleException("Eclipse launch is not using Forge 67's merged production output: ${name}")
             }
             ['cache', 'metadata'].each { flag ->
                 if (!launch.contains("--${flag} &quot;")) {
@@ -1539,20 +1547,20 @@ tasks.register('verifyEclipseProductionClasspath') {
             throw new GradleException('Eclipse output contains stale or unexpanded mods.toml metadata')
         }
         String eclipseMetadata = eclipseModsToml.getText('UTF-8')
-        if (eclipseMetadata.contains('${') || !eclipseMetadata.contains('version="6.1.4.2603001"')) {
+        if (eclipseMetadata.contains('${') || !eclipseMetadata.contains('version="6.1.4.2604001"')) {
             throw new GradleException('Eclipse output contains unresolved or invalid Mineralogy version metadata')
         }
     }
 }
 
 tasks.matching { it.name == 'genEclipseRuns' }.configureEach {
-    finalizedBy tasks.named('syncForge66EclipseLaunches')
+    finalizedBy tasks.named('syncForge67EclipseLaunches')
 }
 
 tasks.register('isolateEclipseProductionRuns') {
     group = 'ide'
     dependsOn tasks.named('genEclipseRuns')
-    dependsOn tasks.named('syncForge66EclipseLaunches')
+    dependsOn tasks.named('syncForge67EclipseLaunches')
 }
 
 tasks.named('check') {
@@ -1565,3 +1573,5 @@ tasks.named('check') {
 
 apply from: 'gradle/verify-terrain-compatibility.gradle'
 apply from: 'gradle/terrain-compatibility-probe.gradle'
+
+apply from: 'gradle/client-integration-probe.gradle'

@@ -13,10 +13,10 @@ The first three components are the **functional version**. Mineralogy `6.1.4`
 means major generation 6, minor release 1, and bug revision 4.
 
 The fourth component identifies the target build. The complete version for
-this Minecraft 26.3 Forge release is therefore:
+this Minecraft 26.4 Forge release is therefore:
 
 ```text
-6.1.4.2603001
+6.1.4.2604001
 ```
 
 This expanded numeric form is compatible with Maven version ordering, but it
@@ -25,7 +25,7 @@ components.
 
 The release tag is exactly the complete four-component version, with no
 redundant Minecraft-version prefix. For this branch the tag is therefore
-`6.1.4.2603001`, not `26.3-6.1.4.2603001`. The Target already makes tags unique
+`6.1.4.2604001`, not `26.4-6.1.4.2604001`. The Target already makes tags unique
 across Minecraft versions and loaders.
 
 ## Reading the target component
@@ -66,9 +66,11 @@ minor digits, and all remaining digits for the Minecraft major version.
 | 26.2 | Forge | `2602001` | `6.1.2.2602001` |
 | 26.2 | NeoForge | `2602002` | `6.1.2.2602002` |
 | 26.3 | Forge | `2603001` | `6.1.4.2603001` |
-| 26.3 | NeoForge | `2603002` | `6.1.2.2603002` |
+| 26.3 | NeoForge | `2603002` | `6.1.4.2603002` |
+| 26.4 | Forge | `2604001` | `6.1.4.2604001` |
+| 26.4 | NeoForge | `2604002` | `6.1.4.2604002` |
 
-The 26.3 Forge row records this branch's current release. The other rows illustrate
+The 26.4 Forge row records this branch's current release. The other rows illustrate
 target encoding or earlier releases; they do not claim that later Minecraft
 targets already contain the same functional changes.
 
@@ -80,10 +82,10 @@ new releases and does not reinterpret an old file's version.
 
 ### Vanilla stone compatibility campaign
 
-The following local candidates share the 6.1.4 additive terrain compatibility
-fix. This table is a candidate matrix, not a claim that every release has
-already been published. NeoForge 26.3 retains its 6.1.3 compatibility correction.
-Publication is paused while the expanded tag fixes are checked and retested.
+The following targets share the 6.1.4 additive terrain compatibility fix.
+The 26.4 ports carry these changes forward from the matching 26.3 branches.
+NeoForge retains the tag-reload compatibility correction introduced in 6.1.3.
+This table describes version identities; it does not announce a release.
 
 | Minecraft | Forge candidate | NeoForge candidate |
 | --- | --- | --- |
@@ -98,9 +100,11 @@ Publication is paused while the expanded tag fixes are checked and retested.
 | 26.1.2 | 6.1.4.2601021 | 6.1.4.2601022 |
 | 26.2 | 6.1.4.2602001 | 6.1.4.2602002 |
 | 26.3 | 6.1.4.2603001 | 6.1.4.2603002 |
+| 26.3 | 6.1.4.2603001 | 6.1.4.2603002 |
+| 26.4 | 6.1.4.2604001 | 6.1.4.2604002 |
 
 Natural cave and animal interfaces apply only where Minecraft supports them.
-Sulfur cubes use raw Mineralogy items only on 26.2 and 26.3. Forge 1.17 keeps its
+Sulfur cubes use raw Mineralogy items from 26.2 onward. Forge 1.17 keeps its
 native goat-spawning rule. Forge 1.13.2–1.15.2 are deferred until their later
 6.1 ports; native-texture synchronization remains a separate campaign.
 
@@ -165,8 +169,8 @@ Minecraft 26.1.2 / Forge / Mineralogy 6.1.2.2601021
 Minecraft 26.1.2 / NeoForge / Mineralogy 6.1.2.2601022
 Minecraft 26.2 / Forge / Mineralogy 6.1.2.2602001
 Minecraft 26.2 / NeoForge / Mineralogy 6.1.2.2602002
-Minecraft 26.3 / Forge / Mineralogy 6.1.4.2603001
-Minecraft 26.3 / NeoForge / Mineralogy 6.1.2.2603002
+Minecraft 26.4 / Forge / Mineralogy 6.1.4.2604001
+Minecraft 26.4 / NeoForge / Mineralogy 6.1.2.2603002
 ```
 
 Minecraft and loader APIs may require different internal code without changing
@@ -197,9 +201,9 @@ example, `[6.0.0,7.0.0)` accepts target-qualified Mineralogy 6 releases while
 excluding Mineralogy 7. Minecraft and loader metadata still decide whether a
 particular jar can load on the current game.
 
-Mineralogy 6 also requires OreSpawn `[4.0.6,5.0.0)`. OreSpawn uses the same
-target calculation, so the matching Minecraft 26.3 Forge release used for
-this candidate is `4.0.16.2603001`. The dependency range deliberately describes the supported
+Mineralogy 6 also requires OreSpawn `[4.1.2.2604001,5.0.0)`. OreSpawn uses the same
+target calculation, so the matching Minecraft 26.4 Forge release used for
+this candidate is `4.1.2.2604001`. The dependency range deliberately describes the supported
 functional OreSpawn generation; Forge still prevents jars for another
 Minecraft target from loading together.
 
@@ -217,7 +221,7 @@ entry applies to the maintained 1.21.11 and 26.x Forge/NeoForge targets, not to
 The Gradle build reads the complete version from `mod_version`, verifies that
 it has four numeric components, and checks that its Target matches the declared
 Minecraft version and Forge loader. CI build numbers are not appended. For this
-branch, published metadata and artifacts therefore use `6.1.4.2603001`.
+branch, published metadata and artifacts therefore use `6.1.4.2604001`.
 
 Every release note should state:
 

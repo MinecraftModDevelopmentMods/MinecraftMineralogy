@@ -156,8 +156,8 @@ public class GameplayContractTest {
     @Test
     public void forge61UsesModelBlockLayersAndNativeFlowingFluidRendering() throws Exception {
         String fluid = text("src/main/java/zone/moddev/mc/mineralogy/init/MineralogyFluids.java");
-        assertTrue(fluid.contains("ForgeFlowingFluid.Source"));
-        assertTrue(fluid.contains("ForgeFlowingFluid.Flowing"));
+        assertTrue(fluid.contains("ForgeFlowingFluid"));
+        assertTrue(fluid.contains("ForgeFlowingFluid"));
         assertTrue(fluid.contains("LiquidBlock"));
         assertTrue(fluid.contains("MineralogyBucketItem"));
         assertTrue(fluid.contains("blocks/crude_oil_still"));

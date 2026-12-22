@@ -63,21 +63,24 @@ public final class MineralogyFluids {
 				}
 			});
 
-	private static final ForgeFlowingFluid.Properties CRUDE_OIL_PROPERTIES =
-			new ForgeFlowingFluid.Properties(MineralogyFluids::crudeOilType,
-					MineralogyFluids::crudeOil,
-					MineralogyFluids::flowingCrudeOil)
-					.bucket(MineralogyFluids::crudeOilBucket)
-					.block(MineralogyFluids::crudeOilBlock)
-					.slopeFindDistance(2)
-					.levelDecreasePerBlock(2)
-					.tickRate(15)
-					.explosionResistance(100.0F);
+	private static ForgeFlowingFluid createCrudeOil() {
+        Fluid.Properties nativeProperties = Fluid.Properties.of()
+                .bucketItem(net.minecraft.resources.ResourceKey.create(
+                        net.minecraft.core.registries.Registries.ITEM,
+                        Identifier.fromNamespaceAndPath(Mineralogy.MODID, "crude_oil_bucket")))
+                .soundEvent(SoundEvents.BUCKET_FILL).explosionResistance(100.0F).pathfindable();
+        ForgeFlowingFluid.Properties properties = new ForgeFlowingFluid.Properties(MineralogyFluids::crudeOilType)
+                .block(MineralogyFluids::crudeOilBlock).slopeFindDistance(2)
+                .levelDecreasePerBlock(2).tickRate(15).explosionResistance(100.0F);
+        return new ForgeFlowingFluid(nativeProperties, properties);
+    }
 
-	public static final RegistryObject<ForgeFlowingFluid.Source> CRUDE_OIL =
-			FLUIDS.register("crude_oil", () -> new ForgeFlowingFluid.Source(CRUDE_OIL_PROPERTIES));
-	public static final RegistryObject<ForgeFlowingFluid.Flowing> FLOWING_CRUDE_OIL =
-			FLUIDS.register("flowing_crude_oil", () -> new ForgeFlowingFluid.Flowing(CRUDE_OIL_PROPERTIES));
+    public static final RegistryObject<ForgeFlowingFluid> CRUDE_OIL =
+            FLUIDS.register("crude_oil", MineralogyFluids::createCrudeOil);
+    // Retain the old registry identity for saved ticks and external references.
+    // New source and flowing states both belong to CRUDE_OIL in Minecraft 26.4.
+    public static final RegistryObject<ForgeFlowingFluid> FLOWING_CRUDE_OIL =
+            FLUIDS.register("flowing_crude_oil", MineralogyFluids::createCrudeOil);
 	public static final RegistryObject<LiquidBlock> CRUDE_OIL_BLOCK = BLOCKS.register("crude_oil",
 			() -> new MineralogyLiquidBlock(MineralogyFluids::crudeOilFlowing,
 					RegistrationProperties.block(BlockBehaviour.Properties.of().mapColor(MapColor.WATER).replaceable()

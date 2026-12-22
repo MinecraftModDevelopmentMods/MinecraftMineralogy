@@ -263,7 +263,7 @@ public final class LegacyWorldDataHook {
 			return;
 		}
 		LEGACY_MINERALOGY_CHUNKS.add(chunkKey(level.getIntOr("xPos", 0), level.getIntOr("zPos", 0)));
-		rewriteLegacyRockFurnaceTileEntities(level);
+		rewriteLegacyRockFurnaceTileEntities(level, root.getIntOr("DataVersion", -1));
 		level.putBoolean("TerrainPopulated", true);
 		level.putBoolean("LightPopulated", true);
 		level.putBoolean(PRESERVE_CHUNK_MARKER, true);
@@ -328,7 +328,7 @@ public final class LegacyWorldDataHook {
 
 	/**
 	 * Serializes the input expected by the pre-flattening {@code BlockStateData}
-	 * data fixer. Minecraft 26.3's normal block-state writer emits the modern
+	 * data fixer. Minecraft 26.4's normal block-state writer emits the modern
 	 * lowercase {@code id}/{@code properties} schema, but this table is itself
 	 * the source for that conversion and must retain legacy
 	 * {@code Name}/{@code Properties} fields.
@@ -380,15 +380,29 @@ public final class LegacyWorldDataHook {
 		return false;
 	}
 
-	private static void rewriteLegacyRockFurnaceTileEntities(CompoundTag level) {
+	private static void rewriteLegacyRockFurnaceTileEntities(CompoundTag level, int dataVersion) {
 		ListTag tileEntities = level.getListOrEmpty("TileEntities");
 		for (int index = 0; index < tileEntities.size(); ++index) {
 			CompoundTag tileEntity = tileEntities.getCompoundOrEmpty(index);
 			int blockId = getLegacyBlockId(level, tileEntity.getIntOr("x", 0), tileEntity.getIntOr("y", -1),
 					tileEntity.getIntOr("z", 0));
 			if (LEGACY_ROCK_FURNACE_BLOCK_IDS.get(blockId)) {
+				upgradeLegacyRockFurnaceItems(tileEntity, dataVersion);
 				tileEntity.putString("id", ROCK_FURNACE_TILE_ENTITY);
 			}
+		}
+	}
+
+	/** Custom block-entity IDs are outside vanilla's chunk schema, so upgrade their stacks explicitly. */
+	private static void upgradeLegacyRockFurnaceItems(CompoundTag furnace, int dataVersion) {
+		ListTag items = furnace.getListOrEmpty("Items");
+		for (int index = 0; index < items.size(); ++index) {
+			CompoundTag oldStack = items.getCompoundOrEmpty(index);
+			CompoundTag upgraded = (CompoundTag)net.minecraft.util.datafix.DataFixers.getDataFixer().update(
+					net.minecraft.util.datafix.fixes.References.ITEM_STACK,
+					new Dynamic<>(NbtOps.INSTANCE, oldStack), dataVersion,
+					net.minecraft.SharedConstants.getCurrentVersion().dataVersion().version()).getValue();
+			items.set(index, upgraded);
 		}
 	}
 

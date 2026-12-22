@@ -245,7 +245,7 @@ public class TileEntityRockFurnace extends BaseContainerBlockEntity
 				cookTime = 0;
 			}
 		} else if (!isBurning() && cookTime > 0) {
-			cookTime = Mth.clamp(cookTime - 2, 0, totalCookTime);
+			cookTime = Math.clamp(cookTime - 2, 0, totalCookTime);
 		}
 
 		if (wasBurning != isBurning()) {

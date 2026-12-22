@@ -4,7 +4,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStack;
@@ -14,7 +16,7 @@ public class Chert extends Rock {
 	private final Random prng = new Random();
 
 	public Chert() {
-		super(false, 1.5F, 10.0F, 1, SoundType.STONE, "chert");
+		super(false, 1.5F, 10.0F, 1, BlockSoundSets.STONE, "chert");
 	}
 
 	@Override

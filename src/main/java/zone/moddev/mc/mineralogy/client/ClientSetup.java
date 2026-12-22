@@ -24,10 +24,11 @@ public final class ClientSetup {
     @SubscribeEvent
 	public static void registerFluidModels(RegisterFluidModelsEvent event) {
 		FluidModel.Unbaked model = new FluidModel.Unbaked(
-				new Material(CRUDE_OIL_STILL, true),
-				new Material(CRUDE_OIL_FLOW, true),
+				new Material(CRUDE_OIL_STILL),
+				new Material(CRUDE_OIL_FLOW),
 				null,
 				null);
-		event.register(model, MineralogyFluids.CRUDE_OIL, MineralogyFluids.FLOWING_CRUDE_OIL);
+		event.register(MineralogyFluids.CRUDE_OIL, model);
+        event.register(MineralogyFluids.FLOWING_CRUDE_OIL, model);
     }
 }

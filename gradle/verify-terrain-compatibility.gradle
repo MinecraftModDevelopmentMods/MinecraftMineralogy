@@ -13,8 +13,8 @@ tasks.register('verifyTerrainCompatibilityArtifacts') {
                 ['chalk', 'chert', 'gypsum', 'pumice'].collect { "mineralogy:$it".toString() }).toSet()
         def terrain = raw + ['andesite', 'basalt', 'diorite', 'granite', 'sandstone', 'tuff'].collect { "minecraft:$it".toString() }
         boolean singular = !(minecraft_version in ['1.19.4', '1.20.1', '1.20.6'])
-        boolean cubes = minecraft_version in ['26.2', '26.3']
-        boolean bats = minecraft_version in ['1.21.11', '26.1.2', '26.2', '26.3']
+        boolean cubes = minecraft_version in ['26.2', '26.4']
+        boolean bats = minecraft_version in ['1.21.11', '26.1.2', '26.2', '26.4']
         def block = singular ? 'block' : 'blocks'
         def item = singular ? 'item' : 'items'
         def inspect = { ZipFile zip, String path, Set expected, boolean optional ->

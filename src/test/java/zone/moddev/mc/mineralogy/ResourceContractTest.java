@@ -50,7 +50,7 @@ public class ResourceContractTest {
         assertFalse(text.contains("metadata"));
         assertTrue(text.contains("minecraft:deepslate"));
         assertTrue(text.contains("\"host_blocks\""));
-        assertFalse("NeoForge 26.3 common setup must not resolve unbound host tags",
+        assertFalse("NeoForge 26.4 common setup must not resolve unbound host tags",
                 text.contains("minecraft:stone_ore_replaceables")
                         || text.contains("minecraft:deepslate_ore_replaceables"));
         for (Map.Entry<String, JsonElement> entry : provider.getAsJsonObject("rocks").entrySet()) {
@@ -468,17 +468,17 @@ public class ResourceContractTest {
     }
 
     @Test
-    public void neoForge263ResourcesRetainNativeWallsTagsAndPackFormats() throws Exception {
+    public void neoForge264ResourcesRetainNativeWallsTagsAndPackFormats() throws Exception {
         JsonObject pack = json(new File(ROOT, "pack.mcmeta"));
-        assertEquals(121, pack.getAsJsonObject("pack").get("max_format").getAsInt());
+        assertEquals(129, pack.getAsJsonObject("pack").get("max_format").getAsInt());
         JsonArray dataMinimum = pack.getAsJsonObject("pack").getAsJsonArray("min_format");
-        assertEquals(97, dataMinimum.get(0).getAsInt());
-        assertEquals(1, dataMinimum.get(1).getAsInt());
+        assertEquals(104, dataMinimum.get(0).getAsInt());
+        assertEquals(0, dataMinimum.get(1).getAsInt());
         JsonObject resourcePack = json(new File("resourcepack/x16/pack.mcmeta"));
-        assertEquals(97, resourcePack.getAsJsonObject("pack").getAsJsonArray("min_format").get(0).getAsInt());
-        assertEquals(1, resourcePack.getAsJsonObject("pack").getAsJsonArray("min_format").get(1).getAsInt());
-        assertEquals(97, resourcePack.getAsJsonObject("pack").getAsJsonArray("max_format").get(0).getAsInt());
-        assertEquals(1, resourcePack.getAsJsonObject("pack").getAsJsonArray("max_format").get(1).getAsInt());
+        assertEquals(104, resourcePack.getAsJsonObject("pack").getAsJsonArray("min_format").get(0).getAsInt());
+        assertEquals(0, resourcePack.getAsJsonObject("pack").getAsJsonArray("min_format").get(1).getAsInt());
+        assertEquals(104, resourcePack.getAsJsonObject("pack").getAsJsonArray("max_format").get(0).getAsInt());
+        assertEquals(0, resourcePack.getAsJsonObject("pack").getAsJsonArray("max_format").get(1).getAsInt());
 
         File blockstates = new File(ROOT, "assets/mineralogy/blockstates");
         File[] wallStates = blockstates.listFiles((dir, name) -> name.endsWith("_wall.json"));
@@ -556,15 +556,15 @@ public class ResourceContractTest {
     }
 
     @Test
-    public void integrationFixturesUseDataFormat121AndSingularDataDirectories() throws Exception {
+    public void integrationFixturesUseDataFormat129AndSingularDataDirectories() throws Exception {
         for (String sourceSet : Arrays.asList("recipeIntegrationTest", "oilCompatibilityTest")) {
             File fixtureRoot = new File("src/" + sourceSet + "/resources");
             JsonObject pack = json(new File(fixtureRoot, "pack.mcmeta"));
-            assertEquals(sourceSet, 121,
+            assertEquals(sourceSet, 129,
                     pack.getAsJsonObject("pack").get("max_format").getAsInt());
             JsonArray minimum = pack.getAsJsonObject("pack").getAsJsonArray("min_format");
-            assertEquals(sourceSet, 97, minimum.get(0).getAsInt());
-            assertEquals(sourceSet, 1, minimum.get(1).getAsInt());
+            assertEquals(sourceSet, 104, minimum.get(0).getAsInt());
+            assertEquals(sourceSet, 0, minimum.get(1).getAsInt());
             assertFalse(sourceSet, new File(fixtureRoot, "data/c/tags/items").exists());
             assertFalse(sourceSet, new File(fixtureRoot, "data/c/tags/fluids").exists());
             assertFalse(sourceSet, new File(fixtureRoot, "data/forge/tags/items").exists());
@@ -579,7 +579,7 @@ public class ResourceContractTest {
     }
 
     @Test
-    public void minecraft263AdvancementAndCookingCodecsAreComplete() throws Exception {
+    public void minecraft264AdvancementAndCookingCodecsAreComplete() throws Exception {
         int recipeCriteria = 0;
         for (String namespace : Arrays.asList("minecraft", "mineralogy")) {
             for (File file : jsonFiles(new File(ROOT, "data/" + namespace + "/advancement"))) {
@@ -618,7 +618,7 @@ public class ResourceContractTest {
     }
 
     @Test
-    public void minecraft263SemanticTagsMatchPhysicalBehavior() throws Exception {
+    public void minecraft264SemanticTagsMatchPhysicalBehavior() throws Exception {
         Set<String> pickaxe = tagIds(new File(ROOT,
                 "data/minecraft/tags/block/mineable/pickaxe.json"));
         Set<String> expectedMotion = new HashSet<String>(pickaxe);
@@ -793,8 +793,8 @@ public class ResourceContractTest {
     @Test
     public void oilAndBuildMetadataUseStableTargetIdentities() throws Exception {
         String properties = new String(Files.readAllBytes(new File("gradle.properties").toPath()), StandardCharsets.UTF_8);
-        assertTrue(properties.contains("mod_version=6.1.4.2603002"));
-        assertTrue(properties.contains("orespawn_curse_file_id=8894665"));
+        assertTrue(properties.contains("mod_version=6.1.4.2604002"));
+        assertTrue(properties.contains("orespawn_curse_file_id=10521637"));
         String build = new String(Files.readAllBytes(new File("build.gradle").toPath()), StandardCharsets.UTF_8);
         assertTrue(build.contains("runtimeOnly(orespawnCoordinate)"));
         assertTrue(build.contains("https://maven.moddev.zone/releases"));
@@ -804,7 +804,7 @@ public class ResourceContractTest {
         assertFalse(metadata.contains("modLoader="));
         assertFalse(metadata.contains("loaderVersion="));
         assertTrue(metadata.contains("versionRange=\"${neo_version_range}\""));
-        assertTrue(metadata.contains("versionRange=\"[4.0.6,5.0.0)\""));
+        assertTrue(metadata.contains("versionRange=\"[4.1.1.2604002,5.0.0)\""));
         assertTrue(metadata.contains("ordering=\"AFTER\""));
         assertTrue(new File(ROOT, "assets/mineralogy/textures/items/crude_oil_bucket.png").isFile());
         assertTrue(new File(ROOT, "assets/mineralogy/textures/blocks/crude_oil_still.png").isFile());

@@ -1,22 +1,22 @@
 [![Discord](https://img.shields.io/badge/Discord-MMD-green.svg?style=flat&logo=Discord)](https://discord.moddev.zone)
 [![CurseForge downloads](https://cf.way2muchnoise.eu/full_minecraft-mineralogy_downloads.svg)](https://www.curseforge.com/minecraft/mc-mods/minecraft-mineralogy)
 [![Supported Minecraft versions](https://cf.way2muchnoise.eu/versions/Minecraft_minecraft-mineralogy_all.svg)](https://www.curseforge.com/minecraft/mc-mods/minecraft-mineralogy)
-[![Build, test, and audit](https://github.com/MinecraftModDevelopmentMods/MinecraftMineralogy/actions/workflows/ci.yml/badge.svg?branch=master-26.3-neo)](https://github.com/MinecraftModDevelopmentMods/MinecraftMineralogy/actions/workflows/ci.yml?query=branch%3Amaster-26.3-neo)
+[![Build, test, and audit](https://github.com/MinecraftModDevelopmentMods/MinecraftMineralogy/actions/workflows/ci.yml/badge.svg?branch=master-26.4-neo)](https://github.com/MinecraftModDevelopmentMods/MinecraftMineralogy/actions/workflows/ci.yml?query=branch%3Amaster-26.4-neo)
 
-# Mineralogy 6 for Minecraft 26.3
+# Mineralogy 6 for Minecraft 26.4
 
 Mineralogy adds real-world rock families, matching construction blocks,
 mineral ores and dusts, rock furnaces, drywall, rock-salt lighting, fertilizer,
 and crude oil. OreSpawn 4 is the sole terrain, strata, ore, and deposit engine;
 Mineralogy no longer installs a parallel world generator.
 
-This branch builds Mineralogy `6.1.4.2603002` for NeoForge `26.3.0.1-beta`, is
-runtime-validated on NeoForge `26.3.0.8-beta`, and is built and tested against
-OreSpawn `4.0.16.2603002`. Its declared compatibility range is
-OreSpawn `[4.0.6,5.0.0)`. Install both mods on clients and servers.
+This branch builds Mineralogy `6.1.4.2604002` for
+NeoForge `26.4.0.34-beta` and Java 25. It requires the released OreSpawn
+`4.1.1.2604002` or a compatible later OreSpawn 4 build. Install both mods on
+clients and servers. This build targets Minecraft 26.4, not 26.4.1.
 
 This is the NeoForge build. It is intentionally maintained separately from the
-Forge 26.3 branch; use the jar that matches the loader in your modpack.
+Forge 26.4 branch; use the jar that matches the loader in your modpack.
 
 Mineralogy 6.1.4 restores sculk conversion, moss and dripstone decoration, and
 natural animal behaviour on Mineralogy terrain. Sulfur cubes can absorb the

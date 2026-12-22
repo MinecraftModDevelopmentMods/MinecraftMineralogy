@@ -1,1 +1,10 @@
-{"pack":{"description":"Non-shipping third-party tag preservation fixture","min_format":[97,1],"max_format":121}}
+{
+  "pack": {
+    "description": "Non-shipping third-party tag preservation fixture",
+    "min_format": [
+      104,
+      0
+    ],
+    "max_format": 129
+  }
+}

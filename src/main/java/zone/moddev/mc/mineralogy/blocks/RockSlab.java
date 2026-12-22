@@ -6,7 +6,9 @@ import zone.moddev.mc.mineralogy.init.RegistrationProperties;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
@@ -43,15 +45,15 @@ public class RockSlab extends Block implements NamedMineralogyBlock {
 	private final int toolHardnessLevel;
 	private final String registryPath;
 
-	public RockSlab(float hardness, float blastResistance, int toolHardnessLevel, SoundType sound) {
+	public RockSlab(float hardness, float blastResistance, int toolHardnessLevel, ResourceKey<BlockSoundSet> sound) {
 		this(hardness, blastResistance, toolHardnessLevel, sound, null, "");
 	}
 
-	public RockSlab(float hardness, float blastResistance, int toolHardnessLevel, SoundType sound, String name) {
+	public RockSlab(float hardness, float blastResistance, int toolHardnessLevel, ResourceKey<BlockSoundSet> sound, String name) {
 		this(hardness, blastResistance, toolHardnessLevel, sound, name, "");
 	}
 
-	public RockSlab(float hardness, float blastResistance, int toolHardnessLevel, SoundType sound, String name,
+	public RockSlab(float hardness, float blastResistance, int toolHardnessLevel, ResourceKey<BlockSoundSet> sound, String name,
 			String doubleSlabName) {
 		super(RegistrationProperties.block(
 				BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.STONE)

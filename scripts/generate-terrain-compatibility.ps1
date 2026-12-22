@@ -6,8 +6,8 @@ $projectPath = (Resolve-Path -LiteralPath $ProjectRoot).Path
 $properties = Get-Content -LiteralPath (Join-Path $projectPath 'gradle.properties')
 $mc = ($properties | Where-Object { $_ -match '^minecraft_version=' }) -replace '^minecraft_version=', ''
 $singular = $mc -notin @('1.16.5', '1.17.1', '1.18.2', '1.19.4', '1.20.1', '1.20.6')
-$cubes = $mc -in @('26.2', '26.3')
-$bats = $mc -in @('1.21.11', '26.1.2', '26.2', '26.3')
+$cubes = $mc -in @('26.2', '26.4')
+$bats = $mc -in @('1.21.11', '26.1.2', '26.2', '26.4')
 $blockDir = if ($singular) { 'block' } else { 'blocks' }
 $itemDir = if ($singular) { 'item' } else { 'items' }
 $provider = Get-Content -Raw -LiteralPath (Join-Path $projectPath 'src/main/resources/data/mineralogy/orespawn/provider.json') | ConvertFrom-Json
@@ -28,11 +28,16 @@ function Write-Tag([string]$RelativePath, [object[]]$Values) {
 function Optional([string]$Id) { [ordered]@{ id = $Id; required = $false } }
 Write-Tag "mineralogy/tags/$blockDir/terrain_rocks.json" $terrain
 Write-Tag "mineralogy/tags/$itemDir/terrain_rocks.json" $terrain
+# New decoration predicates must recognize geological replacements without broadening ore hosts.
+if ($mc -eq '26.4') {
+    Write-Tag "minecraft/tags/$blockDir/large_icicle_replaceable.json" @('#mineralogy:terrain_rocks')
+    Write-Tag "minecraft/tags/$blockDir/ice_crevasse_replaceables.json" @('#mineralogy:terrain_rocks')
+}
 $naturalTags = @()
 if ($mc -ne '1.16.5') { $naturalTags += @('dripstone_replaceable_blocks','moss_replaceable','azalea_root_replaceable') }
 if ($mc -notin @('1.16.5','1.17.1','1.18.2')) { $naturalTags += 'sculk_replaceable' }
 if ($mc -notin @('1.16.5','1.17.1')) { $naturalTags += 'goats_spawnable_on' }
-if ($mc -in @('26.1.2','26.2','26.3')) { $naturalTags += 'forest_rock_can_place_on' }
+if ($mc -in @('26.1.2','26.2','26.4')) { $naturalTags += 'forest_rock_can_place_on' }
 foreach ($tag in $naturalTags) {
     Write-Tag "minecraft/tags/$blockDir/$tag.json" @('#mineralogy:terrain_rocks')
 }
@@ -59,7 +64,7 @@ foreach ($kind in @($blockDir,$itemDir)) {
         Write-Tag "minecraft/tags/$kind/$aggregate.json" $forms
     }
     $neo = [bool]($properties -match '^loader_name=neoforge$')
-    $modernCommon = $mc -in @('1.21.1','1.21.11','26.1.2','26.2','26.3') -or $neo
+    $modernCommon = $mc -in @('1.21.1','1.21.11','26.1.2','26.2','26.4') -or $neo
     if ($modernCommon) {
         Write-Tag "c/tags/$kind/stones.json" @('#mineralogy:raw_stones')
         $furnaces = foreach ($family in $families) { foreach ($finish in @('','_smooth','_brick','_smooth_brick')) {
@@ -75,7 +80,7 @@ foreach ($kind in @($blockDir,$itemDir)) {
         Write-Tag "c/tags/$kind/dyed.json" @($colors | ForEach-Object { "#c:dyed/$_" })
     }
     # Older Forge stone consumers remain supported where the loader defines them.
-    if ($mc -notin @('26.1.2','26.2','26.3') -and -not $neo) {
+    if ($mc -notin @('26.1.2','26.2','26.4') -and -not $neo) {
         Write-Tag "forge/tags/$kind/stone.json" @('#mineralogy:raw_stones')
     }
     $commonNamespace = if (Test-Path -LiteralPath (Join-Path $projectPath "src/main/resources/data/c/tags/$kind/ores")) { 'c' } else { 'forge' }
@@ -87,7 +92,7 @@ foreach ($kind in @($blockDir,$itemDir)) {
         Write-Tag "$normalNamespace/tags/$kind/$normalPath.json" @('mineralogy:chert','mineralogy:pumice')
     }
 }
-if ($mc -eq '26.3') {
+if ($mc -eq '26.4') {
     $lit = foreach ($family in $families) { foreach ($finish in @('','_smooth','_brick','_smooth_brick')) { Optional "mineralogy:lit_$family${finish}_furnace" } }
     Write-Tag "minecraft/tags/$blockDir/cats_can_sit_on.json" $lit
 }

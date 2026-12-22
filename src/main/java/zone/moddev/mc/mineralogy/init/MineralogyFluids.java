@@ -17,15 +17,11 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 public final class MineralogyFluids {
-	private static final DeferredRegister<FluidType> FLUID_TYPES =
-			DeferredRegister.create(NeoForgeRegistries.FLUID_TYPES, Mineralogy.MODID);
 	private static final DeferredRegister<Fluid> FLUIDS = DeferredRegister.create(BuiltInRegistries.FLUID,
 			Mineralogy.MODID);
 	private static final DeferredRegister<net.minecraft.world.level.block.Block> BLOCKS =
@@ -36,29 +32,29 @@ public final class MineralogyFluids {
 	private static final Identifier CRUDE_OIL_STILL = Identifier.fromNamespaceAndPath(Mineralogy.MODID, "blocks/crude_oil_still");
 	private static final Identifier CRUDE_OIL_FLOW = Identifier.fromNamespaceAndPath(Mineralogy.MODID, "blocks/crude_oil_flow");
 
-	public static final DeferredHolder<FluidType, FluidType> CRUDE_OIL_TYPE = FLUID_TYPES.register("crude_oil",
-			() -> new FluidType(FluidType.Properties.create()
-					.density(850)
-					.viscosity(6000)
-					.temperature(300)
-					.sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
-					.sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)));
+    private static BaseFlowingFluid createCrudeOil() {
+        Fluid.Properties properties = Fluid.Properties.of()
+                .bucketItem(net.minecraft.resources.ResourceKey.create(
+                        net.minecraft.core.registries.Registries.ITEM,
+                        Identifier.fromNamespaceAndPath(Mineralogy.MODID, "crude_oil_bucket")))
+                .soundEvent(SoundEvents.BUCKET_FILL).explosionResistance(100.0F).pathfindable()
+                .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY);
+        return new BaseFlowingFluid(properties, MineralogyFluids::crudeOilBlock) {
+            @Override
+            protected int getSlopeFindDistance(net.minecraft.world.level.LevelReader level) { return 2; }
+            @Override
+            protected int getDropOff(net.minecraft.world.level.LevelReader level) { return 2; }
+            @Override
+            public int getTickDelay(net.minecraft.world.level.LevelReader level) { return 15; }
+        };
+    }
 
-	private static final BaseFlowingFluid.Properties CRUDE_OIL_PROPERTIES =
-			new BaseFlowingFluid.Properties(MineralogyFluids::crudeOilType,
-					MineralogyFluids::crudeOil,
-					MineralogyFluids::flowingCrudeOil)
-					.bucket(MineralogyFluids::crudeOilBucket)
-					.block(MineralogyFluids::crudeOilBlock)
-					.slopeFindDistance(2)
-					.levelDecreasePerBlock(2)
-					.tickRate(15)
-					.explosionResistance(100.0F);
-
-	public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> CRUDE_OIL =
-			FLUIDS.register("crude_oil", () -> new BaseFlowingFluid.Source(CRUDE_OIL_PROPERTIES));
-	public static final DeferredHolder<Fluid, BaseFlowingFluid.Flowing> FLOWING_CRUDE_OIL =
-			FLUIDS.register("flowing_crude_oil", () -> new BaseFlowingFluid.Flowing(CRUDE_OIL_PROPERTIES));
+    public static final DeferredHolder<Fluid, BaseFlowingFluid> CRUDE_OIL =
+            FLUIDS.register("crude_oil", MineralogyFluids::createCrudeOil);
+    // Keep the old registry identity for saved ticks and external references.
+    // New source and flowing states both use CRUDE_OIL on Minecraft 26.4.
+    public static final DeferredHolder<Fluid, BaseFlowingFluid> FLOWING_CRUDE_OIL =
+            FLUIDS.register("flowing_crude_oil", MineralogyFluids::createCrudeOil);
 	public static final DeferredHolder<net.minecraft.world.level.block.Block, LiquidBlock> CRUDE_OIL_BLOCK = BLOCKS.register("crude_oil",
 			() -> new MineralogyLiquidBlock(MineralogyFluids::crudeOilFlowing,
 					RegistrationProperties.block(BlockBehaviour.Properties.of().mapColor(MapColor.WATER).replaceable()
@@ -70,7 +66,6 @@ public final class MineralogyFluids {
 							new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1), "crude_oil_bucket")));
 
 	public static void register(IEventBus modEventBus) {
-		FLUID_TYPES.register(modEventBus);
 		FLUIDS.register(modEventBus);
 		BLOCKS.register(modEventBus);
 		ITEMS.register(modEventBus);
@@ -86,10 +81,6 @@ public final class MineralogyFluids {
 
 	public static Fluid crudeOil() {
 		return CRUDE_OIL.get();
-	}
-
-	public static FluidType crudeOilType() {
-		return CRUDE_OIL_TYPE.get();
 	}
 
 	public static FlowingFluid crudeOilFlowing() {

@@ -44,18 +44,16 @@ public final class HistoricalOilCompatibilityProbe {
 
     private static final RegistryObject<FluidType> TYPE = FLUID_TYPES.register("crude_oil",
             () -> new FluidType(FluidType.Properties.create().density(850).viscosity(6000)));
-    private static final ForgeFlowingFluid.Properties PROPERTIES = new ForgeFlowingFluid.Properties(
-            TYPE, HistoricalOilCompatibilityProbe::source,
-            HistoricalOilCompatibilityProbe::flowing)
-            .bucket(HistoricalOilCompatibilityProbe::bucket)
-            .block(HistoricalOilCompatibilityProbe::block)
-            .slopeFindDistance(2)
-            .levelDecreasePerBlock(2)
-            .tickRate(15);
-    private static final RegistryObject<ForgeFlowingFluid.Source> SOURCE = FLUIDS.register("crude_oil",
-            () -> new ForgeFlowingFluid.Source(PROPERTIES));
-    private static final RegistryObject<ForgeFlowingFluid.Flowing> FLOWING = FLUIDS.register("flowing_crude_oil",
-            () -> new ForgeFlowingFluid.Flowing(PROPERTIES));
+    private static ForgeFlowingFluid createOil() {
+        return new ForgeFlowingFluid(Fluid.Properties.of().bucketItem(
+                ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(MODID, "crude_oil_bucket"))),
+                new ForgeFlowingFluid.Properties(TYPE).block(HistoricalOilCompatibilityProbe::block)
+                        .slopeFindDistance(2).levelDecreasePerBlock(2).tickRate(15));
+    }
+    private static final RegistryObject<ForgeFlowingFluid> SOURCE = FLUIDS.register("crude_oil",
+            HistoricalOilCompatibilityProbe::createOil);
+    private static final RegistryObject<ForgeFlowingFluid> FLOWING = FLUIDS.register("flowing_crude_oil",
+            HistoricalOilCompatibilityProbe::createOil);
     private static final RegistryObject<LiquidBlock> BLOCK = BLOCKS.register("crude_oil",
             () -> new LiquidBlock(HistoricalOilCompatibilityProbe::source,
                     BlockBehaviour.Properties.of().mapColor(MapColor.WATER).replaceable()

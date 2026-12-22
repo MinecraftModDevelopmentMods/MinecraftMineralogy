@@ -13,7 +13,9 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -59,7 +61,7 @@ public class RockFurnace extends BaseEntityBlock implements NamedMineralogyBlock
 			float burnModifier, String name) {
 		super(RegistrationProperties.block(
 				BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.STONE)
-						.strength(hardness, blastResistance).sound(SoundType.STONE)
+						.strength(hardness, blastResistance).sound(BlockSoundSets.STONE)
 						.lightLevel(state -> burning ? 14 : 0).requiresCorrectToolForDrops(), name));
 		this.burning = burning;
 		this.burnModifier = burnModifier;

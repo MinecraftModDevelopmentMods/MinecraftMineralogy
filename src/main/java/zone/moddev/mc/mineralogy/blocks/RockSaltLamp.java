@@ -6,7 +6,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
@@ -37,7 +39,7 @@ public class RockSaltLamp extends Block implements NamedMineralogyBlock {
 	public RockSaltLamp() {
 		super(RegistrationProperties.block(
 				BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.STONE).strength(0.25F)
-						.lightLevel(state -> 15).sound(SoundType.STONE), "rocksaltlamp"));
+						.lightLevel(state -> 15).sound(BlockSoundSets.STONE), "rocksaltlamp"));
 		this.registerDefaultState(this.getStateDefinition().any().setValue(FACING, Direction.UP));
 	}
 

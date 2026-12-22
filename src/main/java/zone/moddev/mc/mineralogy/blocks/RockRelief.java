@@ -2,7 +2,9 @@ package zone.moddev.mc.mineralogy.blocks;
 
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -29,7 +31,7 @@ public class RockRelief extends RockSlab {
 				THICKNESS, 16.0D, 16.0D);
 	}
 
-	public RockRelief(float hardness, float blastResistance, int toolHardnessLevel, SoundType sound, String name) {
+	public RockRelief(float hardness, float blastResistance, int toolHardnessLevel, ResourceKey<BlockSoundSet> sound, String name) {
 		super(hardness, blastResistance, toolHardnessLevel, sound, name);
 	}
 

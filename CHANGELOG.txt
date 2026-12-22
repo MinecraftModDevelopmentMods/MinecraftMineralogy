@@ -1,3 +1,9 @@
+6.1.4.2604001
+- Port Mineralogy to Minecraft 26.4 on Forge.
+- Update the required OreSpawn build to 4.1.2.2604001.
+- Preserve legacy save mappings, furnace inventories and rock-salt street lamps on walls.
+- Let native ice crevasses and large icicles generate on natural Mineralogy stone.
+
 Mineralogy 6.1.4.2603001 for Minecraft 26.3 Forge
 
 - Fixed sculk catalysts and moss failing to spread across natural Mineralogy

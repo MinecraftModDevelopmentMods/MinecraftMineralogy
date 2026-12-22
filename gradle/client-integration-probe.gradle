@@ -1,0 +1,18 @@
+def clientProbeClasses = layout.buildDirectory.dir('client-integration-fixture/classes')
+tasks.register('compileClientIntegrationProbe', JavaCompile) {
+    dependsOn tasks.named('classes')
+    source fileTree('src/clientIntegrationTest/java')
+    classpath = files(sourceSets.main.output, sourceSets.main.compileClasspath, configurations.orespawnRelease)
+    destinationDirectory = clientProbeClasses
+    options.encoding = 'UTF-8'
+}
+tasks.register('clientIntegrationProbeJar', Jar) {
+    dependsOn tasks.named('compileClientIntegrationProbe')
+    archiveFileName = 'clientprobe.jar'
+    destinationDirectory = layout.buildDirectory.dir('client-integration-fixture')
+    from clientProbeClasses
+    from 'src/clientIntegrationTest/resources'
+}
+
+// Compile the isolated acceptance fixture in CI without shipping it.
+tasks.named('check') { dependsOn tasks.named('compileClientIntegrationProbe') }

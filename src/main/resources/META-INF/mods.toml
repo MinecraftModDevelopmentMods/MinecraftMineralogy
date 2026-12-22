@@ -1,5 +1,5 @@
 modLoader="javafml"
-loaderVersion="[66,)"
+loaderVersion="[67,)"
 license="LGPL-2.1"
 issueTrackerURL="https://github.com/MinecraftModDevelopmentMods/MinecraftMineralogy/issues"
 displayURL="https://www.curseforge.com/minecraft/mc-mods/minecraft-mineralogy"
@@ -18,20 +18,20 @@ Fills the world with real-world rocks.
 [[dependencies.mineralogy]]
     modId="forge"
     mandatory=true
-    versionRange="[66.0.0,67)"
+    versionRange="[67.0.8,68)"
     ordering="NONE"
     side="BOTH"
 
 [[dependencies.mineralogy]]
     modId="orespawn"
     mandatory=true
-    versionRange="[4.0.6,5.0.0)"
+    versionRange="[4.1.2.2604001,5.0.0)"
     ordering="AFTER"
     side="BOTH"
 
 [[dependencies.mineralogy]]
     modId="minecraft"
     mandatory=true
-    versionRange="[26.3]"
+    versionRange="[26.4]"
     ordering="NONE"
     side="BOTH"

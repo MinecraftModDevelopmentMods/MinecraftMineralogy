@@ -78,7 +78,7 @@ public class TerrainCompatibilityContractTest {
         assertFalse(Files.exists(ROOT.resolve("minecraft/tags/" + kind("block") + "/lush_ground_replaceable.json")));
     }
     @Test public void sulfurCubeMembershipIsOnlyRawRockItems() throws Exception {
-        boolean cubes = Arrays.asList("26.2", "26.3").contains(minecraft());
+        boolean cubes = Arrays.asList("26.2", "26.4").contains(minecraft());
         Path stones = ROOT.resolve("mineralogy/tags/" + kind("item") + "/sulfur_cube_stones.json");
         Path archetype = ROOT.resolve("minecraft/tags/" + kind("item") + "/sulfur_cube_archetype/slow_bouncy.json");
         if (!cubes) { assertFalse(Files.exists(stones)); assertFalse(Files.exists(archetype)); return; }
@@ -100,7 +100,7 @@ public class TerrainCompatibilityContractTest {
         String wrongItem = kind("item").equals("item") ? "items" : "item";
         assertFalse(Files.exists(ROOT.resolve("mineralogy/tags/" + wrongBlock + "/terrain_rocks.json")));
         assertFalse(Files.exists(ROOT.resolve("mineralogy/tags/" + wrongItem + "/terrain_rocks.json")));
-        if (!Arrays.asList("26.2", "26.3").contains(minecraft())) {
+        if (!Arrays.asList("26.2", "26.4").contains(minecraft())) {
             try (java.util.stream.Stream<Path> paths = Files.walk(ROOT)) {
                 assertFalse(paths.anyMatch(path -> path.toString().contains("sulfur_cube")));
             }
